@@ -76,9 +76,26 @@ CI (`.github/workflows/ci.yml`) runs all four on Node 22 and 24.
   properties.
 - **ESM and CJS both work.** Anything that changes exports or the build is
   checked with `npm run test:package`.
-- **Versioning.** Semver. Pre-1.0, a change to rendered output for an
-  existing input is a minor bump and a CHANGELOG entry. Never publish to npm
-  without the maintainer's explicit OK.
+- **Versioning.** Semver. Pre-1.0, a change to rendered output or to a
+  public function's result for an existing input is a minor bump and a
+  CHANGELOG entry. Never publish to npm without the maintainer's explicit
+  OK.
+
+## Releasing
+
+The maintainer publishes by hand, because the npm account uses 2FA:
+
+1. An agent bumps `version` in `package.json` and `package-lock.json` and
+   adds the CHANGELOG entry, when the maintainer asks for a release. This
+   goes through the review below like any other push.
+2. After CI is green on that commit, the maintainer runs `npm publish`
+   from a clean checkout of it. `prepack` builds `dist/` first.
+
+Agents never run `npm publish` and never push a `v*` tag.
+`.github/workflows/release_on_tag.yml` publishes on a `v*` tag, but it
+needs an `NPM_TOKEN` repository secret that this repository does not
+have, so its publish step would fail. It stays for the day a token is
+added; until then, don't push release tags.
 
 ## Local code review before ANY push
 

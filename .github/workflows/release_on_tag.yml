@@ -1,3 +1,7 @@
+# Not used today: the maintainer publishes by hand with `npm publish` (npm
+# 2FA). The publish job needs an NPM_TOKEN repository secret, which this
+# repository does not have, so a v* tag would fail there. See AGENTS.md,
+# "Releasing".
 name: Release on tag
 
 on:
