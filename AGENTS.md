@@ -78,24 +78,28 @@ CI (`.github/workflows/ci.yml`) runs all four on Node 22 and 24.
   checked with `npm run test:package`.
 - **Versioning.** Semver. Pre-1.0, a change to rendered output or to a
   public function's result for an existing input is a minor bump and a
-  CHANGELOG entry. Never publish to npm without the maintainer's explicit
-  OK.
+  CHANGELOG entry. Agents never publish; see *Releasing*.
 
 ## Releasing
 
 The maintainer publishes by hand, because the npm account uses 2FA:
 
-1. An agent bumps `version` in `package.json` and `package-lock.json` and
-   adds the CHANGELOG entry, when the maintainer asks for a release. This
-   goes through the review below like any other push.
-2. After CI is green on that commit, the maintainer runs `npm publish`
-   from a clean checkout of it. `prepack` builds `dist/` first.
+1. When the maintainer asks for a release, an agent sets the version with
+   `npm version <x.y.z> --no-git-tag-version` (it updates `package.json`
+   and `package-lock.json` and creates no commit or tag) and adds the
+   CHANGELOG entry. This goes through the review below like any other
+   push.
+2. After CI is green on that commit, the maintainer runs `npm ci` and then
+   `npm publish` from a clean checkout of it. `prepack` builds `dist/`
+   first. A prerelease version (`0.3.0-beta.1`) is published with
+   `--tag beta` (or `alpha`, `rc`) so `latest` does not move.
 
 Agents never run `npm publish` and never push a `v*` tag.
 `.github/workflows/release_on_tag.yml` publishes on a `v*` tag, but it
-needs an `NPM_TOKEN` repository secret that this repository does not
-have, so its publish step would fail. It stays for the day a token is
-added; until then, don't push release tags.
+needs an `NPM_TOKEN` repository secret or an npm trusted-publisher setup,
+and this repository has neither. A tag would create the GitHub Release
+and then fail at the publish step. The workflow stays for the day one of
+them is added; until then, don't push release tags.
 
 ## Local code review before ANY push
 
