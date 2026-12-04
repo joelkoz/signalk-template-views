@@ -94,12 +94,8 @@ The maintainer publishes by hand, because the npm account uses 2FA:
    first. A prerelease version (`0.3.0-beta.1`) is published with
    `--tag beta` (or `alpha`, `rc`) so `latest` does not move.
 
-Agents never run `npm publish` and never push a `v*` tag.
-`.github/workflows/release_on_tag.yml` publishes on a `v*` tag, but it
-needs an `NPM_TOKEN` repository secret or an npm trusted-publisher setup,
-and this repository has neither. A tag would create the GitHub Release
-and then fail at the publish step. The workflow stays for the day one of
-them is added; until then, don't push release tags.
+Agents never run `npm publish` and never push a `v*` tag. Nothing in the
+repository publishes automatically: CI (`ci.yml`) only builds and tests.
 
 ## Local code review before ANY push
 
