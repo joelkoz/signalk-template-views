@@ -20,8 +20,14 @@ const FEATURE_BAG_TYPES = new Set(['waypoints', 'routes', 'regions'])
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)
 
-const own = (obj: Record<string, unknown>, key: string): unknown =>
-  Object.hasOwn(obj, key) ? obj[key] : undefined
+/** An own property of an object, or undefined: never a prototype member. */
+export const own = (obj: unknown, key: string): unknown =>
+  isPlainObject(obj) && Object.hasOwn(obj, key) ? obj[key] : undefined
+
+const ownString = (obj: unknown, key: string): string | undefined => {
+  const v = own(obj, key)
+  return typeof v === 'string' ? v : undefined
+}
 
 /**
  * The resource's properties bag (spec §1.2): `feature.properties` for
@@ -34,16 +40,10 @@ export const resourceBag = (
   resource: Resource | undefined
 ): Record<string, unknown> => {
   if (!isPlainObject(resource)) return {}
-  const type = template?.resourceType
-  const featureBag =
-    typeof type === 'string'
-      ? FEATURE_BAG_TYPES.has(type)
-      : isPlainObject(resource.feature)
-  const bag = featureBag
-    ? isPlainObject(resource.feature)
-      ? resource.feature.properties
-      : undefined
-    : resource.properties
+  const type = ownString(template, 'resourceType')
+  const feature = own(resource, 'feature')
+  const featureBag = type !== undefined ? FEATURE_BAG_TYPES.has(type) : isPlainObject(feature)
+  const bag = featureBag ? own(feature, 'properties') : own(resource, 'properties')
   return isPlainObject(bag) ? bag : {}
 }
 
@@ -56,14 +56,14 @@ export const declaredFields = (
   template: ResourceTemplate | undefined
 ): Map<string, FieldSchema> => {
   const fields = new Map<string, FieldSchema>()
-  const schema = template?.schema
-  const props = isPlainObject(schema) ? schema.properties : undefined
+  const props = own(own(template, 'schema'), 'properties')
   if (!isPlainObject(props)) return fields
+  const resourceType = ownString(template, 'resourceType')
   for (const name of Object.keys(props)) {
     const def = props[name]
     if (
       isValidPropertyName(name) &&
-      !isReservedName(name, template?.resourceType) &&
+      !isReservedName(name, resourceType) &&
       isPlainObject(def)
     ) {
       fields.set(name, def as FieldSchema)
@@ -77,13 +77,11 @@ export const pointPosition = (
   resource: Resource | undefined
 ): Position | undefined => {
   if (!isPlainObject(resource)) return undefined
-  const geometry = isPlainObject(resource.feature)
-    ? resource.feature.geometry
-    : undefined
+  const geometry = own(own(resource, 'feature'), 'geometry')
   if (isPlainObject(geometry)) {
-    const coords = geometry.coordinates
+    const coords = own(geometry, 'coordinates')
     if (
-      geometry.type === 'Point' &&
+      own(geometry, 'type') === 'Point' &&
       Array.isArray(coords) &&
       Number.isFinite(coords[0]) &&
       Number.isFinite(coords[1])
@@ -92,20 +90,18 @@ export const pointPosition = (
     }
     return undefined
   }
-  const pos = resource.position
-  if (
-    isPlainObject(pos) &&
-    Number.isFinite(pos.latitude) &&
-    Number.isFinite(pos.longitude)
-  ) {
-    return { latitude: pos.latitude as number, longitude: pos.longitude as number }
+  const pos = own(resource, 'position')
+  const latitude = own(pos, 'latitude')
+  const longitude = own(pos, 'longitude')
+  if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+    return { latitude: latitude as number, longitude: longitude as number }
   }
   return undefined
 }
 
 /** The schema's primary type: the first that is not `"null"`. */
 export const fieldType = (schema: FieldSchema): string | undefined => {
-  const t = schema.type
+  const t = own(schema, 'type')
   if (typeof t === 'string') return t
   if (Array.isArray(t)) return t.find((x) => typeof x === 'string' && x !== 'null')
   return undefined
@@ -123,15 +119,13 @@ const storedString = (v: unknown): string | undefined => {
 
 /** The display title of an enumerated value, from `oneOf`/`anyOf` `{ const, title }`. */
 const enumTitle = (schema: FieldSchema, value: unknown): string | undefined => {
-  const choices = Array.isArray(schema.oneOf)
-    ? schema.oneOf
-    : Array.isArray(schema.anyOf)
-      ? schema.anyOf
-      : undefined
+  const oneOf = own(schema, 'oneOf')
+  const anyOf = own(schema, 'anyOf')
+  const choices = Array.isArray(oneOf) ? oneOf : Array.isArray(anyOf) ? anyOf : undefined
   if (!choices) return undefined
   for (const c of choices) {
     if (isPlainObject(c) && Object.hasOwn(c, 'const') && c.const === value) {
-      return typeof c.title === 'string' ? c.title : undefined
+      return ownString(c, 'title')
     }
   }
   return undefined
@@ -150,12 +144,33 @@ export interface ViewContext {
 export const createContext = (
   template: ResourceTemplate | undefined,
   resource: Resource | undefined,
-  options: RenderOptions = {}
+  options: RenderOptions = {},
+  /**
+   * When true, a formatter that throws is treated as giving no answer, so
+   * the value falls back to its default form. The fallback helpers use it;
+   * a view render does not, so it can report the failure.
+   */
+  lenient = false
 ): ViewContext => {
-  const formatters: Formatters = options.formatters ?? {}
+  const formatters: Formatters = isPlainObject(options.formatters) ? options.formatters : {}
   const fields = declaredFields(template)
   const bag = isPlainObject(options.bag) ? options.bag : resourceBag(template, resource)
-  const res: Record<string, unknown> = isPlainObject(resource) ? resource : {}
+
+  /** Call a host formatter; anything but a string is no answer. */
+  const ask = <A extends unknown[]>(
+    f: ((...args: A) => unknown) | undefined,
+    ...args: A
+  ): string | undefined => {
+    if (typeof f !== 'function') return undefined
+    let out: unknown
+    try {
+      out = f(...args)
+    } catch (e) {
+      if (lenient) return undefined
+      throw e
+    }
+    return typeof out === 'string' ? out : undefined
+  }
 
   const formatNumber = (
     field: string,
@@ -165,13 +180,11 @@ export const createContext = (
     symbol: boolean
   ): string => {
     const f = formatters.number
-    if (!f) return plainNumber(value)
-    const category =
-      typeof schema['x-sk-category'] === 'string' ? schema['x-sk-category'] : undefined
+    const category = ownString(schema, 'x-sk-category')
     const base = { field, schema, ...(category !== undefined ? { category } : {}) }
-    let out = f(value, unit !== undefined ? { ...base, unit, symbol } : { ...base, symbol })
+    let out = ask(f, value, unit !== undefined ? { ...base, unit, symbol } : { ...base, symbol })
     // An unknown unit renders the bare display value.
-    if (out == null && unit !== undefined) out = f(value, { ...base, symbol: true })
+    if (out === undefined && unit !== undefined) out = ask(f, value, { ...base, symbol: true })
     return out ?? plainNumber(value)
   }
 
@@ -196,8 +209,8 @@ export const createContext = (
         ? formatNumber(field, schema, value, unit, symbol)
         : ''
     }
-    if (schema.format === 'date-time' && typeof value === 'string') {
-      return formatters.dateTime?.(value, { field, schema }) ?? value
+    if (own(schema, 'format') === 'date-time' && typeof value === 'string') {
+      return ask(formatters.dateTime, value, { field, schema }) ?? value
     }
     return String(value)
   }
@@ -210,8 +223,8 @@ export const createContext = (
   const positionText = (part: 'position' | 'latitude' | 'longitude'): string => {
     const pos = pointPosition(resource)
     if (!pos) return ''
-    const out = formatters.position?.(pos, part)
-    if (out != null) return out
+    const out = ask(formatters.position, pos, part)
+    if (out !== undefined) return out
     if (part === 'latitude') return plainNumber(pos.latitude)
     if (part === 'longitude') return plainNumber(pos.longitude)
     return `${plainNumber(pos.latitude)}, ${plainNumber(pos.longitude)}`
@@ -220,14 +233,17 @@ export const createContext = (
   /** An `@` member's value, and its unformatted string form for `eq`. */
   const member = (ref: string): { display: string; stored?: string } => {
     if (!isKnownMember(ref)) return { display: '' }
-    const text = (v: unknown) => (typeof v === 'string' ? v : '')
+    const text = (obj: unknown, key: string) => {
+      const v = ownString(obj, key)
+      return { display: v ?? '', ...(v !== undefined ? { stored: v } : {}) }
+    }
     switch (ref) {
       case '@name':
-        return { display: text(res.name), stored: storedString(res.name) }
+        return text(resource, 'name')
       case '@description':
-        return { display: text(res.description), stored: storedString(res.description) }
+        return text(resource, 'description')
       case '@template':
-        return { display: text(template?.name), stored: storedString(template?.name) }
+        return text(template, 'name')
       case '@position':
         return { display: positionText('position') }
       case '@latitude':

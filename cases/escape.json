@@ -1,5 +1,5 @@
 {
-  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`.",
+  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` escape a block marker after leading spaces or tabs, beyond the spec's minimum set (which the spec permits).",
   "cases": [
     {
       "value": "plain text",
@@ -58,10 +58,6 @@
       "escaped": "a. b"
     },
     {
-      "value": " # not first",
-      "escaped": " # not first"
-    },
-    {
       "value": "x # y - z + w = v",
       "escaped": "x # y - z + w = v"
     },
@@ -78,16 +74,37 @@
       "escaped": "a b c"
     },
     {
-      "value": "\n# after a break",
-      "escaped": " # after a break"
-    },
-    {
       "value": "café, Ünïcode °′″",
       "escaped": "café, Ünïcode °′″"
     },
     {
       "value": "braces {x} (y) !z .w",
       "escaped": "braces {x} (y) !z .w"
+    },
+    {
+      "value": " # indented",
+      "escaped": " \\# indented",
+      "package": true
+    },
+    {
+      "value": "\t- tabbed",
+      "escaped": "\t\\- tabbed",
+      "package": true
+    },
+    {
+      "value": "  1. indented",
+      "escaped": "  1\\. indented",
+      "package": true
+    },
+    {
+      "value": "\n# after a break",
+      "escaped": " \\# after a break",
+      "package": true
+    },
+    {
+      "value": "   > quote",
+      "escaped": "   \\> quote",
+      "package": true
     }
   ]
 }

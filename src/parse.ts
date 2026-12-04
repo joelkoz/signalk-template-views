@@ -35,29 +35,51 @@ const cache = new Map<string, ParseResult>()
 
 type Disallowed = { code: ParseFailureCode; error: string }
 
+/**
+ * The deepest section nesting a view may use. Real views nest a few levels;
+ * the limit keeps every recursive walk over the tokens far from the stack
+ * limit, so the verdict on a text never depends on the caller's stack.
+ */
+export const MAX_SECTION_DEPTH = 64
+
+/** Texts longer than this are parsed every time rather than cached. */
+const CACHE_MAX_TEXT = 16384
+
 const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
-  for (const t of tokens) {
-    if (t[0] === '>') {
-      return { code: 'partial-not-allowed', error: `partials are not allowed: {{> ${t[1]}}}` }
+  // Iterative, so a deeply nested text cannot overflow the stack here.
+  const stack: Array<{ tokens: readonly Token[]; depth: number }> = [{ tokens, depth: 0 }]
+  while (stack.length > 0) {
+    const { tokens: ts, depth } = stack.pop()!
+    if (depth > MAX_SECTION_DEPTH) {
+      return {
+        code: 'invalid-mustache',
+        error: `sections are nested more than ${MAX_SECTION_DEPTH} deep`
+      }
     }
-    if (t[0] === '=') {
-      return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
-    }
-    const children = t[4]
-    if (children) {
-      const found = findDisallowed(children)
-      if (found) return found
+    for (const t of ts) {
+      if (t[0] === '>') {
+        return { code: 'partial-not-allowed', error: `partials are not allowed: {{> ${t[1]}}}` }
+      }
+      if (t[0] === '=') {
+        return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
+      }
+      const children = t[4]
+      if (children) stack.push({ tokens: children, depth: depth + 1 })
     }
   }
   return undefined
 }
 
 /**
- * Parse view text. Fails when it is not valid Mustache, or when it uses a
- * partial or a delimiter change (spec §1.7). The returned tokens are shared
+ * Parse view text. Fails when it is not valid Mustache, nests sections more
+ * than MAX_SECTION_DEPTH deep, or uses a partial or a delimiter change
+ * (spec §1.7). The returned tokens are shared
  * between callers and must not be modified.
  */
 export const parseViewText = (text: string): ParseResult => {
+  if (typeof text !== 'string') {
+    return { ok: false, code: 'invalid-mustache', error: 'view text is not a string' }
+  }
   const hit = cache.get(text)
   if (hit) return hit
   let result: ParseResult
@@ -72,6 +94,7 @@ export const parseViewText = (text: string): ParseResult => {
       error: e instanceof Error ? e.message : String(e)
     }
   }
+  if (text.length > CACHE_MAX_TEXT) return result
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value
     if (oldest !== undefined) cache.delete(oldest)

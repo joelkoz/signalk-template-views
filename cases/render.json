@@ -1,5 +1,5 @@
 {
-  "description": "Render cases. Each renders `text` (or the template's view named by `view`) for the resource, with formatter stubs from `formatted` (the case's own when present, otherwise the fixtures'), and expects the Markdown in `expected`, or a failure named in `failure`.",
+  "description": "Render cases. Each renders `text` (or the template's view named by `view`) for the resource, with formatter stubs from `formatted` (the case's own when present, otherwise the fixtures'), and expects the Markdown in `expected`, or a failure named in `failure`. Cases marked `package` check this package's choices where the spec is silent.",
   "cases": [
     {
       "name": "A number field shows the host's display value",
@@ -183,7 +183,179 @@
       "resource": "smith",
       "text": "{{vhf}} {{depth|value}} {{maxLoa}}",
       "expected": "16 2\\.4384 0",
-      "formatted": {}
+      "formatted": {},
+      "package": true
+    },
+    {
+      "name": "An empty string matches eq: with an empty literal; null never matches",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#notes|eq:}}A{{/notes|eq:}}{{#phone|eq:}}B{{/phone|eq:}}",
+      "expected": "A",
+      "package": true
+    },
+    {
+      "name": "A type array reads as its non-null type",
+      "template": {
+        "resourceType": "notes",
+        "name": "T",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": [
+                "null",
+                "boolean"
+              ]
+            },
+            "n": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "resource": {
+        "name": "R",
+        "properties": {
+          "ok": true,
+          "n": 3
+        }
+      },
+      "text": "{{ok}} {{n}}",
+      "expected": "Yes 3",
+      "package": true
+    },
+    {
+      "name": "A value of the wrong type for a number or boolean field is empty; for a string field it shows",
+      "template": "marina",
+      "resource": {
+        "name": "R",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {
+            "depth": "2.4",
+            "fuel": "yes",
+            "notes": 5
+          }
+        }
+      },
+      "text": "[{{depth}}][{{fuel}}][{{notes}}]",
+      "expected": "[][][5]",
+      "package": true
+    },
+    {
+      "name": "A field with no type is shown by its stored value's type",
+      "template": {
+        "resourceType": "notes",
+        "name": "T",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {},
+            "b": {},
+            "c": {},
+            "d": {}
+          }
+        }
+      },
+      "resource": {
+        "name": "R",
+        "properties": {
+          "a": true,
+          "b": false,
+          "c": 2,
+          "d": "x"
+        }
+      },
+      "text": "{{a}} [{{b}}] {{c}} {{d}}",
+      "expected": "Yes [] 2 x",
+      "package": true
+    },
+    {
+      "name": "With no resourceType, a resource with a feature uses feature.properties",
+      "template": {
+        "name": "T",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "resource": {
+        "name": "R",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {
+            "x": "from the feature"
+          }
+        },
+        "properties": {
+          "x": "from the root"
+        }
+      },
+      "text": "{{x}}",
+      "expected": "from the feature",
+      "package": true
+    },
+    {
+      "name": "An enumerated number shows its title, also for value; raw is the number",
+      "template": {
+        "resourceType": "notes",
+        "name": "T",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "level": {
+              "type": "integer",
+              "oneOf": [
+                {
+                  "const": 1,
+                  "title": "Low"
+                },
+                {
+                  "const": 2,
+                  "title": "High"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "resource": {
+        "name": "R",
+        "properties": {
+          "level": 1
+        }
+      },
+      "text": "{{level}} {{level|value}} {{level|raw}}",
+      "expected": "Low Low 1",
+      "package": true
+    },
+    {
+      "name": "A false boolean's raw value is non-empty, so a raw section shows",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#pumpOut|raw}}raw:{{pumpOut|raw}}{{/pumpOut|raw}}",
+      "expected": "raw:false",
+      "package": true
     },
     {
       "name": "A unit specifier on a non-number field renders the bare display value",
@@ -226,7 +398,8 @@
       "resource": "smith",
       "text": "{{@latitude}}, {{@longitude}}; {{@position}}",
       "expected": "24\\.71, \\-81.09; 24\\.71, -81.09",
-      "formatted": {}
+      "formatted": {},
+      "package": true
     },
     {
       "name": "@position on a resource that is not a Point is empty",
@@ -240,7 +413,24 @@
       "template": "bridge",
       "resource": "cardSound",
       "text": "{{clearance}}{{^opening}} · fixed{{/opening}} @ {{@position}}",
-      "expected": "65 ft · fixed @ 24° 42.600′ N 081° 05.400′ W"
+      "expected": "65 ft · fixed @ 25° 17.400′ N 080° 22.200′ W",
+      "formatted": {
+        "numbers": {
+          "clearance": "65 ft"
+        },
+        "position": {
+          "position": "25° 17.400′ N 080° 22.200′ W"
+        }
+      }
+    },
+    {
+      "name": "A note's position reaches the default position format",
+      "template": "bridge",
+      "resource": "cardSound",
+      "text": "{{@latitude}} {{@longitude}} {{@position}}",
+      "expected": "25\\.29 \\-80.37 25\\.29, -80.37",
+      "formatted": {},
+      "package": true
     },
     {
       "name": "@template is the template's name",
@@ -469,6 +659,22 @@
       "resource": "smith",
       "text": "{{#depth}}x",
       "failure": "invalid"
+    },
+    {
+      "name": "Sections nested more than 64 deep make the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{#a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}{{/a}}",
+      "failure": "invalid",
+      "package": true
+    },
+    {
+      "name": "Sections nested 64 deep are fine",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}deep{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}",
+      "expected": "deep",
+      "package": true
     },
     {
       "name": "A view whose text is not a string is invalid",

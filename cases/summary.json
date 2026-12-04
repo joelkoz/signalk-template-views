@@ -1,5 +1,5 @@
 {
-  "description": "Summary cases: the `summary` view when it renders, otherwise the template's `summary` field list joined with ' · ', where a true boolean shows its title. `source` is which one was used.",
+  "description": "Summary cases: the `summary` view when it renders, otherwise the template's `summary` field list. `source` is which one was used. The field-list format (values joined with ' · ', a true boolean shown as its title) is this package's, so those cases are marked `package`.",
   "cases": [
     {
       "name": "The summary view when it renders",
@@ -113,7 +113,8 @@
       },
       "resource": "smith",
       "expected": "Full service · 8 ft · Fuel",
-      "source": "fields"
+      "source": "fields",
+      "package": true
     },
     {
       "name": "The field list when the summary view has an unsupported format",
@@ -225,7 +226,8 @@
       },
       "resource": "smith",
       "expected": "Full service · 8 ft · Fuel",
-      "source": "fields"
+      "source": "fields",
+      "package": true
     },
     {
       "name": "The field list when the summary view is invalid",
@@ -336,7 +338,8 @@
       },
       "resource": "smith",
       "expected": "Full service · 8 ft · Fuel",
-      "source": "fields"
+      "source": "fields",
+      "package": true
     },
     {
       "name": "The field list leaves out false booleans, empty and undeclared fields",
@@ -447,7 +450,8 @@
       },
       "resource": "smith",
       "expected": "Full service · 0 ft",
-      "source": "fields"
+      "source": "fields",
+      "package": true
     },
     {
       "name": "The field list escapes its values",
@@ -568,7 +572,8 @@
         }
       },
       "expected": "marina\\_\\[x\\] · 12/4/2026, 10:30:00 AM",
-      "source": "fields"
+      "source": "fields",
+      "package": true
     },
     {
       "name": "No summary list and no view gives an empty line",
@@ -670,7 +675,8 @@
       },
       "resource": "smith",
       "expected": "",
-      "source": "fields"
+      "source": "fields",
+      "package": true
     }
   ]
 }

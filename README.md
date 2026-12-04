@@ -55,6 +55,13 @@ const { markdown } = renderSummary(template, resource, { formatters })
 The result is GitHub-Flavored Markdown. Render it with your Markdown renderer;
 a summary may be reduced to plain text and truncated.
 
+**Security.** Treat the output as untrusted. A view's text comes from whoever
+published the template, and `{{{x}}}` inserts values unchanged, so the
+Markdown can contain raw HTML and links with any URL scheme. Only `{{x}}`
+values are escaped. Render it with raw HTML disabled or sanitized, and filter
+link and image URLs (for example, drop `javascript:`), as you would for any
+user-supplied Markdown.
+
 ## Formatters: your units, your locale
 
 The package never fetches anything. Number, date-time and position formatting

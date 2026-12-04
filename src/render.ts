@@ -2,11 +2,12 @@
  * Rendering views (spec §1.7).
  */
 
-import { createContext, declaredFields, fieldType, type ViewContext } from './context.js'
+import { createContext, declaredFields, fieldType, own, type ViewContext } from './context.js'
 import { escapeMarkdown } from './escape.js'
 import { parseViewText, viewTags, type Token } from './parse.js'
 import { parseTag } from './tags.js'
 import type {
+  FieldSchema,
   RenderOptions,
   RenderResult,
   Resource,
@@ -84,9 +85,7 @@ export const getView = (
   template: ResourceTemplate | undefined,
   viewName: string
 ): TemplateView | undefined => {
-  const views = template?.views
-  if (!isPlainObject(views) || !Object.hasOwn(views, viewName)) return undefined
-  const view = views[viewName]
+  const view = own(own(template, 'views'), viewName)
   return isPlainObject(view) ? (view as unknown as TemplateView) : undefined
 }
 
@@ -104,14 +103,15 @@ export const renderView = (
 ): RenderResult => {
   const view = getView(template, viewName)
   if (!view) return { ok: false, reason: 'absent' }
-  if (view.format !== undefined && view.format !== MARKDOWN) {
+  const format = own(view, 'format')
+  if (format !== undefined && format !== MARKDOWN) {
     return {
       ok: false,
       reason: 'unsupported-format',
-      error: `unsupported view format: ${String(view.format)}`
+      error: `unsupported view format: ${String(format)}`
     }
   }
-  return renderText(view.text, template, resource, options)
+  return renderText(own(view, 'text'), template, resource, options)
 }
 
 /**
@@ -121,29 +121,35 @@ export const renderView = (
  * that does not parse never renders, so it is false.
  */
 export const usesDescription = (view: TemplateView | string | undefined): boolean => {
-  const text = typeof view === 'string' ? view : isPlainObject(view) ? view.text : undefined
+  const text = typeof view === 'string' ? view : own(view, 'text')
   if (typeof text !== 'string') return false
   const parsed = parseViewText(text)
   if (!parsed.ok) return false
   return viewTags(parsed.tokens).some((t) => parseTag(t.name).ref === '@description')
 }
 
+const titleOf = (field: string, schema: FieldSchema): string => {
+  const t = own(schema, 'title')
+  return typeof t === 'string' ? t : field
+}
+
 /**
  * The template's fields that have a value, in schema order, with their
  * titles and display values (not escaped). A host can build its own field
- * display, the `detail` fallback, from it.
+ * display, the `detail` fallback, from it. A formatter that throws is
+ * treated as giving no answer, so a fallback never fails.
  */
 export const displayFields = (
   template: ResourceTemplate | undefined,
   resource: Resource | undefined,
   options: RenderOptions = {}
 ): Array<{ field: string; title: string; value: string }> => {
-  const ctx = createContext(template, resource, options)
+  const ctx = createContext(template, resource, options, true)
   const out: Array<{ field: string; title: string; value: string }> = []
   for (const [field, schema] of declaredFields(template)) {
     const value = ctx.variable(field)
     if (value === '') continue
-    out.push({ field, title: typeof schema.title === 'string' ? schema.title : field, value })
+    out.push({ field, title: titleOf(field, schema), value })
   }
   return out
 }
@@ -152,16 +158,18 @@ export const displayFields = (
  * The fallback summary (spec §1.7): the template's `summary` fields that
  * have a value, joined with ` · `, as Markdown. A yes/no field shows its
  * title when it is yes and is left out when it is no, since a bare "Yes"
- * would not say what it means.
+ * would not say what it means. A formatter that throws is treated as giving
+ * no answer, so a fallback never fails.
  */
 export const summaryLine = (
   template: ResourceTemplate | undefined,
   resource: Resource | undefined,
   options: RenderOptions = {}
 ): string => {
-  const summary = Array.isArray(template?.summary) ? template.summary : []
+  const list = own(template, 'summary')
+  const summary: unknown[] = Array.isArray(list) ? list : []
   const fields = declaredFields(template)
-  const ctx = createContext(template, resource, options)
+  const ctx = createContext(template, resource, options, true)
   const parts: string[] = []
   for (const field of summary) {
     if (typeof field !== 'string') continue
@@ -170,9 +178,7 @@ export const summaryLine = (
     const value = ctx.variable(field)
     if (value === '') continue
     const isBoolean = fieldType(schema) === 'boolean'
-    parts.push(
-      escapeMarkdown(isBoolean ? (typeof schema.title === 'string' ? schema.title : field) : value)
-    )
+    parts.push(escapeMarkdown(isBoolean ? titleOf(field, schema) : value))
   }
   return parts.join(' · ')
 }

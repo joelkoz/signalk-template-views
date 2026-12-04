@@ -1,5 +1,5 @@
 {
-  "description": "Shared templates, resources and host formatter stubs that the case files refer to by name. See README.md for the stub rules.",
+  "description": "Shared templates, resources and host formatter stubs that the case files refer to by name. See README.md for the stub rules. The stub answers are fixed strings that ignore their input (the position answers are written for `smith`); a case about another resource supplies its own `formatted`.",
   "templates": {
     "marina": {
       "resourceType": "waypoints",

@@ -10,8 +10,12 @@ import {
   isReservedName,
   isValidPropertyName,
   parseTag,
+  renderSummary,
   renderText,
   renderView,
+  usesDescription,
+  validateViewText,
+  validateViews,
   resourceBag,
   type NumberFormatRequest,
   type ResourceTemplate
@@ -71,6 +75,47 @@ describe('failures', () => {
     expect(r).toEqual({ ok: false, reason: 'error', error: 'boom' })
   })
 
+  it('keeps the fallback helpers working when a formatter throws', () => {
+    const formatters = {
+      number: () => {
+        throw new Error('boom')
+      }
+    }
+    expect(renderSummary(marina, smith, { formatters })).toEqual({
+      markdown: 'Full service · 2\\.4384 · Fuel',
+      source: 'fields'
+    })
+    expect(displayFields(marina, smith, { formatters })[0]).toEqual({
+      field: 'depth',
+      title: 'Depth',
+      value: '2.4384'
+    })
+  })
+
+  it('treats a formatter result that is not a string as no answer', () => {
+    const formatters = {
+      number: () => 8 as unknown as string,
+      dateTime: () => new Date(0) as unknown as string
+    }
+    expect(renderText('{{depth}} {{{depth}}} {{updated}}', marina, smith, { formatters })).toEqual({
+      ok: true,
+      markdown: '2\\.4384 2.4384 2026-12-04T15:30:00Z'
+    })
+  })
+
+  it('rejects text that is not a string in validateViewText', () => {
+    expect(validateViewText(42).errors.map((e) => e.code)).toEqual(['text-not-string'])
+  })
+
+  it('gives the same verdict on very deep nesting from any stack depth', () => {
+    const text = '{{#a}}'.repeat(8000) + '{{/a}}'.repeat(8000)
+    expect(usesDescription(text)).toBe(false)
+    expect(validateViews({ views: { d: { text } } }).errors.map((e) => e.code)).toEqual([
+      'invalid-mustache'
+    ])
+    expect(renderText(text, marina, smith)).toMatchObject({ ok: false, reason: 'invalid' })
+  })
+
   it('tolerates a missing or malformed template and resource', () => {
     expect(renderView(undefined, undefined, 'detail')).toEqual({ ok: false, reason: 'absent' })
     expect(renderText('[{{x}}][{{@name}}][{{@position}}]', undefined, undefined)).toEqual({
@@ -82,7 +127,23 @@ describe('failures', () => {
     expect(renderText('{{depth}}', odd, smith)).toEqual({ ok: true, markdown: '' })
   })
 
-  it('reads only own properties of the bag and the views', () => {
+  it('ignores members inherited through a polluted prototype', () => {
+    const proto = Object.prototype as Record<string, unknown>
+    try {
+      proto.views = { detail: { text: 'POLLUTED' } }
+      proto.name = 'POLLUTED'
+      proto.summary = ['x']
+      expect(renderView({}, {}, 'detail')).toEqual({ ok: false, reason: 'absent' })
+      expect(renderText('[{{@name}}][{{@template}}]', {}, {})).toEqual({ ok: true, markdown: '[][]' })
+      expect(validateViews({}).valid).toBe(true)
+    } finally {
+      delete proto.views
+      delete proto.name
+      delete proto.summary
+    }
+  })
+
+    it('reads only own properties of the bag and the views', () => {
     const t: ResourceTemplate = {
       resourceType: 'notes',
       schema: { properties: { constructor: { type: 'string' }, toString: { type: 'string' } } }

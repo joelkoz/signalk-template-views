@@ -1,5 +1,5 @@
 {
-  "description": "Validation of a template's `views` (§1.9). `valid` is whether a template provider accepts it; `errors` lists the error codes in order; `warnings` lists each warning's code and tag, once per distinct tag per view, in order. The codes are this package's; another implementation may map them to its own.",
+  "description": "Validation of a template's `views` (§1.9's view checks only; the fixture template is not otherwise a valid template). `valid` is whether the views pass; `errors` lists the error codes in order; `warnings` lists each warning's code and tag, once per distinct tag per view, in order. The codes are this package's; another implementation may map them to its own.",
   "cases": [
     {
       "name": "A template without views is valid",
@@ -2262,7 +2262,8 @@
           "code": "unknown-member",
           "tag": "@nmae"
         }
-      ]
+      ],
+      "package": true
     },
     {
       "name": "An unknown operator warns",
@@ -2378,7 +2379,243 @@
           "code": "unknown-operator",
           "tag": "depth|lt:3"
         }
-      ]
+      ],
+      "package": true
+    },
+    {
+      "name": "Whitespace around | warns",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "summary": {
+            "text": "{{depth | ft}}{{depth|eq: x}}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "whitespace-around-separator",
+          "tag": "depth | ft"
+        },
+        {
+          "code": "undeclared-field",
+          "tag": "depth | ft"
+        }
+      ],
+      "package": true
+    },
+    {
+      "name": "Sections nested more than 64 deep are invalid",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{#depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}{{/depth}}"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "invalid-mustache"
+      ],
+      "warnings": [],
+      "package": true
     },
     {
       "name": "Colon names, eq, specifiers and @ members are all fine",

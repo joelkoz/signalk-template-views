@@ -25,6 +25,10 @@ The package:
 It does **not** fetch anything, read unit preferences, render Markdown to
 HTML, edit resources, or validate a resource against its template's schema.
 
+Its output is untrusted Markdown: view text and `{{{x}}}` values pass through
+unchanged, so they can carry raw HTML and any link scheme. Sanitizing is the
+host's job when it renders the Markdown; the README says so.
+
 ## 2. Runtime
 
 - R2.1 One runtime dependency: `mustache` (mustache.js 4.x).
@@ -33,7 +37,10 @@ HTML, edit resources, or validate a resource against its template's schema.
 - R2.3 Never reads or changes global Mustache state (`Mustache.tags`,
   `Mustache.escape`, the global template cache). Parsing uses a private
   `Mustache.Writer` with fixed `{{ }}` delimiters and its own cache, bounded
-  to 100 entries.
+  to 100 entries; texts over 16 KB are not cached.
+- R2.3a **[package]** Sections nested more than 64 deep make a text invalid
+  (`invalid-mustache`). Every walk over the tokens is then bounded, so the
+  verdict on a text never depends on the caller's stack depth.
 - R2.4 Rendering walks the parsed tokens itself; it does not call
   `Mustache.render`. Stock rendering would split names on `.` (breaking
   `eq:2.5`) and push a section's string value onto the context stack (so
@@ -41,8 +48,13 @@ HTML, edit resources, or validate a resource against its template's schema.
   Sections never push a context: a name resolves the same inside a section as
   outside it. Whitespace handling (standalone tags) is mustache.js's parser's.
 - R2.5 Never throws on malformed input. Templates, resources, views and bags
-  of any shape are tolerated; only own properties are read (no prototype
-  members).
+  of any shape are tolerated. Every member of a template, view, schema,
+  resource and bag is read as an own property, never through the prototype.
+- R2.6 **[package]** A host formatter result that is not a string is treated
+  as no answer (the default form is used). In `renderView`/`renderText`, a
+  formatter that throws fails the render with `error`; in the fallback
+  helpers (`summaryLine`, `renderSummary`'s fallback, `displayFields`) it is
+  treated as no answer, so a fallback never fails.
 
 ## 3. Rendering (§1.7)
 
@@ -137,15 +149,21 @@ Specifiers:
 
 - R3.6 A section (`#`) is shown when its tag's variable value is non-empty
   (or its operator is true); an inverted section (`^`) when not. Comments
-  render nothing.
+  render nothing. So `{{#flag|raw}}` is shown for a `false` boolean, whose
+  raw value `false` is non-empty; `{{#flag}}` is the presence test.
+- R3.6a Whitespace around `|` is not trimmed: `{{depth | ft}}` names the
+  field `depth ` and renders `""`. Validation warns
+  (`whitespace-around-separator`).
 - R3.7 `{{x}}` applies `escapeMarkdown` (replacing Mustache's HTML escaping);
   `{{{x}}}` and `{{& x}}` insert the value unchanged.
 - R3.8 `escapeMarkdown`: line breaks (`\r\n`, `\r`, `\n`) become one space
   each; then each of `` \ ` * _ [ ] < > | ~ & `` gets a backslash; then a
   leading `#`, `+`, `-`, `=` (or `>`, already escaped) gets a backslash, else
   the `.` or `)` after a leading run of digits gets one. "Leading" is
-  measured after the line-break replacement **[package]**. Nothing else is
-  escaped (the minimum set, exactly).
+  measured after the line-break replacement and after any leading spaces
+  and tabs **[package]**: CommonMark lets a block marker be indented up to
+  three spaces, and the spec permits escaping beyond its minimum. Nothing
+  else is escaped.
 
 ## 4. Helpers
 
@@ -181,12 +199,14 @@ Warnings, once per distinct tag per view, in tag order:
 
 - `undeclared-field` (required by §1.9): a field reference that is not an
   available field (R3.5);
+- `whitespace-around-separator` **[package]**: space before or after `|`;
 - `unknown-member` **[package]**;
 - `unknown-operator` **[package]**.
 
 Unknown view names are validated like `detail` and `summary`.
 
-`validateViewText(text, template?, path?)` validates one text.
+`validateViewText(text, template?, path?)` validates one text; a non-string
+text is `text-not-string`.
 
 ## 6. Names
 
@@ -198,13 +218,16 @@ Unknown view names are validated like `detail` and `summary`.
 ## 7. Test plan
 
 - **Language-neutral cases** (`cases/*.json`, format in `cases/README.md`):
-  every rule in §3–§5 that another implementation must match has a case.
-  `test/cases.test.ts` runs them all. A behaviour change updates the case
-  first. Cases must not depend on this package's `String(number)` output
+  every rule in §3–§5 has a case, including the **[package]** choices,
+  which carry `"package": true` so other implementations can tell them from
+  the spec's rules. `test/cases.test.ts` runs them all. A behaviour change
+  updates the case first. Cases must not depend on this package's `String(number)` output
   except for numbers whose decimal form is the same in any language.
 - **API tests** (`test/api.test.ts`): formatter request shapes and the
   unknown-unit retry, laziness and per-render caching, the `error` failure,
-  malformed input, own-property reads, isolation from global Mustache state,
+  fallback helpers surviving a throwing formatter, non-string formatter
+  results, deep nesting, malformed input, own-property reads (including a
+  polluted prototype), isolation from global Mustache state,
   `options.bag`, `resourceBag`, `displayFields`, type arrays and wrong-typed
   values, the name rules, `parseTag`.
 - **Package check** (`npm run test:package`, after `npm run build`): the

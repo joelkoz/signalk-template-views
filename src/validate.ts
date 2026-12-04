@@ -2,7 +2,7 @@
  * Validating a template's `views` for a template provider (spec §1.9).
  */
 
-import { declaredFields } from './context.js'
+import { declaredFields, own } from './context.js'
 import { parseViewText, viewTags } from './parse.js'
 import { MARKDOWN } from './render.js'
 import { isKnownMember, isKnownOperator, parseTag } from './tags.js'
@@ -17,7 +17,11 @@ export type ViewErrorCode =
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
 
-export type ViewWarningCode = 'undeclared-field' | 'unknown-member' | 'unknown-operator'
+export type ViewWarningCode =
+  | 'undeclared-field'
+  | 'unknown-member'
+  | 'unknown-operator'
+  | 'whitespace-around-separator'
 
 export interface ValidationIssue<C extends string = string> {
   code: C
@@ -35,7 +39,7 @@ export interface ViewsValidation {
   errors: ValidationIssue<ViewErrorCode>[]
   /**
    * Things an author probably got wrong. `undeclared-field` is the warning
-   * §1.9 requires; `unknown-member` and `unknown-operator` are extra help.
+   * §1.9 requires; the others are extra help.
    */
   warnings: ValidationIssue<ViewWarningCode>[]
 }
@@ -48,12 +52,16 @@ const isPlainObject = (v: unknown): v is Record<string, unknown> =>
  * `path` prefixes each issue's location.
  */
 export const validateViewText = (
-  text: string,
+  text: unknown,
   template?: ResourceTemplate,
   path = 'text'
 ): ViewsValidation => {
   const errors: ViewsValidation['errors'] = []
   const warnings: ViewsValidation['warnings'] = []
+  if (typeof text !== 'string') {
+    errors.push({ code: 'text-not-string', path, message: 'view text must be a string' })
+    return { valid: false, errors, warnings }
+  }
   const parsed = parseViewText(text)
   if (!parsed.ok) {
     errors.push({ code: parsed.code, path, message: parsed.error })
@@ -65,6 +73,17 @@ export const validateViewText = (
     if (seen.has(name)) continue
     seen.add(name)
     const tag = parseTag(name)
+    if (
+      tag.specifier !== undefined &&
+      (/\s$/.test(tag.ref) || /^\s/.test(tag.specifier))
+    ) {
+      warnings.push({
+        code: 'whitespace-around-separator',
+        path,
+        tag: name,
+        message: `{{${name}}}: whitespace around "|" is part of the name or specifier; write it without spaces`
+      })
+    }
     if (tag.isMember) {
       if (!isKnownMember(tag.ref)) {
         warnings.push({
@@ -102,10 +121,8 @@ export const validateViewText = (
 export const validateViews = (template: ResourceTemplate): ViewsValidation => {
   const errors: ViewsValidation['errors'] = []
   const warnings: ViewsValidation['warnings'] = []
-  if (!isPlainObject(template) || !Object.hasOwn(template, 'views') || template.views === undefined) {
-    return { valid: true, errors, warnings }
-  }
-  const views: unknown = template.views
+  const views = own(template, 'views')
+  if (views === undefined) return { valid: true, errors, warnings }
   if (!isPlainObject(views)) {
     errors.push({ code: 'views-not-object', path: 'views', message: 'views must be an object' })
     return { valid: false, errors, warnings }
@@ -117,14 +134,16 @@ export const validateViews = (template: ResourceTemplate): ViewsValidation => {
       errors.push({ code: 'view-not-object', path, message: `view "${name}" must be an object` })
       continue
     }
-    if (Object.hasOwn(view, 'format') && view.format !== MARKDOWN) {
+    const format = own(view, 'format')
+    if (Object.hasOwn(view, 'format') && format !== MARKDOWN) {
       errors.push({
         code: 'unsupported-format',
         path: `${path}.format`,
-        message: `view "${name}" has format ${JSON.stringify(view.format)}; the only format defined is ${MARKDOWN}`
+        message: `view "${name}" has format ${JSON.stringify(format)}; the only format defined is ${MARKDOWN}`
       })
     }
-    if (typeof view.text !== 'string') {
+    const text = own(view, 'text')
+    if (typeof text !== 'string') {
       errors.push({
         code: 'text-not-string',
         path: `${path}.text`,
@@ -132,7 +151,7 @@ export const validateViews = (template: ResourceTemplate): ViewsValidation => {
       })
       continue
     }
-    const result = validateViewText(view.text, template, `${path}.text`)
+    const result = validateViewText(text, template, `${path}.text`)
     errors.push(...result.errors)
     warnings.push(...result.warnings)
   }

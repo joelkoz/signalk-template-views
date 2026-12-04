@@ -22,6 +22,25 @@ formatter stubs described below, and compare.
 
 Every file has a `description` and a `cases` array.
 
+## What is normative
+
+Most cases check rules the specification states. Cases marked
+`"package": true` check this reference implementation's choices where the
+specification is silent or leaves room (they are listed as **[package]** in
+the repository's `REQUIREMENTS.md`). An implementation that chooses
+differently may skip them.
+
+Two whole areas need care:
+
+- **Escaping.** The specification defines a minimum set and lets a client
+  escape further ASCII punctuation. The unmarked cases assume exactly the
+  minimum set. An implementation that escapes more should compare after
+  removing backslash escapes from both sides, or skip them.
+- **The summary fallback.** The specification says a client falls back to
+  the `summary` field list; the line's format (` · ` separator, a true
+  boolean shown as its title) is this package's, so the `fields` cases in
+  `summary.json` are marked `package`.
+
 ## Fixtures and references
 
 In `render.json` and `summary.json`, a case's `template` and `resource` are
@@ -66,14 +85,17 @@ either `expected`, the exact Markdown, or `failure`:
 
 - `absent`: the template has no view by that name;
 - `unsupported-format`: the view's `format` is not `text/markdown`;
-- `invalid`: the view's `text` is not a string, is not valid Mustache, or uses
-  a partial or a delimiter change.
+- `invalid`: the view's `text` is not a string, is not valid Mustache, nests
+  sections more than 64 deep (this package's limit), or uses a partial or a
+  delimiter change.
 
 On any failure a client uses its fallback (§1.7).
 
 ## Validation cases
 
-`valid` is whether a template provider accepts the template. `errors` lists
+`valid` is whether the template's `views` pass the view checks of §1.9 (the
+fixture template is not otherwise a valid template: it declares a reserved
+name on purpose). `errors` lists
 the error codes in the order found; `warnings` lists each warning's `code` and
 `tag`, once per distinct tag in each view, in order. The codes are this
 package's names:
@@ -90,6 +112,7 @@ package's names:
 | `undeclared-field` | warning | a tag names a field the schema does not declare |
 | `unknown-member` | warning | a tag names an `@` member the spec does not define |
 | `unknown-operator` | warning | a tag uses an operator the spec does not define |
+| `whitespace-around-separator` | warning | a tag has whitespace before or after `\|` |
 
 Another implementation may use its own codes; map them, or compare only
 `valid` and the warning tags.
