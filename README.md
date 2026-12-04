@@ -57,12 +57,13 @@ The result is GitHub-Flavored Markdown. Render it with your Markdown renderer;
 a summary may be reduced to plain text and truncated.
 
 **Security.** Rendered output is untrusted, and the host sanitizes it
-before display (§1.7). A view's text comes from whoever published the template, and `{{{x}}}` inserts values unchanged, so the
-Markdown can contain raw HTML and links with any URL scheme. Only `{{x}}`
-values are escaped, and even an escaped value can supply a link's URL
-(`[site]({{website}})`). Render it with raw HTML disabled or sanitized, and filter
-link and image URLs (for example, drop `javascript:`), as you would for any
-user-supplied Markdown.
+before display (§1.7). A view's text comes from whoever published the
+template, and `{{{x}}}` inserts values unchanged, so the Markdown can
+contain raw HTML and links with any URL scheme. Only `{{x}}` values are
+escaped, and even an escaped value can supply a link's URL
+(`[site]({{website}})`). Render it with raw HTML disabled or sanitized, and
+filter link and image URLs (for example, drop `javascript:`), as you would
+for any user-supplied Markdown.
 
 ## Formatters: your units, your locale
 

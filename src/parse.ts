@@ -85,9 +85,10 @@ const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
         }
       }
     } else if ((t[0] === 'name' || t[0] === '&') && parseTag(t[1]).refs) {
+      const shown = t[0] === '&' ? `{{{${t[1]}}}} or {{& ${t[1]}}}` : `{{${t[1]}}}`
       return {
         code: 'list-not-in-section',
-        error: `a comma list is allowed only in a section tag: {{${t[1]}}}`
+        error: `a comma list is allowed only in a section tag: ${shown}`
       }
     }
     const children = t[4]

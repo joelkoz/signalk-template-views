@@ -342,9 +342,10 @@ describe('parseTag', () => {
     expect(parseTag('depth|')).toMatchObject({ specifier: '', format: '' })
   })
 
-  it('trims only spaces, tabs and line breaks, so other whitespace stays in a literal', () => {
-    expect(parseTag('kind|eq:\u00a0x').literal).toBe('\u00a0x')
+  it('trims all whitespace from each part, as mustache.js does at a tag\'s edges', () => {
+    expect(parseTag('kind|eq:\u00a0x').literal).toBe('x')
     expect(parseTag('kind|eq:\t\nx\n')).toMatchObject({ operator: 'eq', literal: 'x' })
+    expect(parseTag('a,\u00a0b').refs).toEqual(['a', 'b'])
   })
 
   it('splits a comma list before the |, never a comparison literal', () => {

@@ -516,7 +516,8 @@
       "template": "marina",
       "resource": "smith",
       "text": "{{#@name}}N{{/@name}}{{#@position}}P{{/@position}}{{#@description}}D{{/@description}}",
-      "expected": "NPD"
+      "expected": "NPD",
+      "package": true
     },
     {
       "name": "A member whose value is not a string is empty and never matches eq",
@@ -596,7 +597,8 @@
       "template": "marina",
       "resource": "smith",
       "text": "{{#website,@description}}D{{/website,@description}}{{#website,@position}}P{{/website,@position}}",
-      "expected": "DP"
+      "expected": "DP",
+      "package": true
     },
     {
       "name": "A comma list with only absent members and fields is false",
@@ -611,8 +613,9 @@
           "properties": {}
         }
       },
-      "text": "{{^website,@position}}none{{/website,@position}}",
-      "expected": "none"
+      "text": "{{^season,@position}}none{{/season,@position}}",
+      "expected": "none",
+      "package": true
     },
     {
       "name": "Spaces around commas are ignored",
@@ -620,6 +623,29 @@
       "resource": "smith",
       "text": "{{# notes , depth }}yes{{/ notes , depth }}",
       "expected": "yes"
+    },
+    {
+      "name": "A closing tag must repeat the list exactly, spacing included",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#notes, depth}}yes{{/notes,depth}}",
+      "failure": "invalid"
+    },
+    {
+      "name": "An empty list item refers to no field",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#extra,,depth}}A{{/extra,,depth}}{{#,}}B{{/,}}{{^,}}C{{/,}}",
+      "expected": "AC",
+      "package": true
+    },
+    {
+      "name": "Unicode whitespace around | and : and commas is ignored too",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{kind|eq: full}}{{#notes, depth}} d{{/notes, depth}}",
+      "expected": "Yes d",
+      "package": true
     },
     {
       "name": "A comma list in a plain tag makes the view invalid",

@@ -50,10 +50,9 @@ export interface ParsedTag {
   format?: string
 }
 
-// Spaces, tabs and line breaks (a tag may span lines); not other Unicode
-// whitespace, which could be part of a comparison literal.
-const EDGE_SPACE = /^[ \t\r\n]+|[ \t\r\n]+$/g
-const trim = (s: string): string => s.replace(EDGE_SPACE, '')
+// All whitespace, as mustache.js already trims at a tag's outer edges, so
+// every part of a tag follows one rule.
+const trim = (s: string): string => s.trim()
 
 /** The references a tag tests: a comma list's items, or its one reference. */
 export const tagRefs = (p: ParsedTag): string[] => p.refs ?? [p.ref]

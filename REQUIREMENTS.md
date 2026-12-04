@@ -91,8 +91,9 @@ host's job when it renders the Markdown; the README says so.
   format (`raw`, `value` or a unit); an empty specifier (`{{depth|}}`) is an
   empty format **[package]** and prints the bare display value. Whitespace
   around `|` and around a comparison's `:` is ignored (each part is
-  trimmed of spaces, tabs and line breaks, not other Unicode whitespace
-  **[package]**), so `{{depth | ft}}` is `{{depth|ft}}` and
+  trimmed of all whitespace, as `String.prototype.trim` does: mustache.js
+  already trims a tag's outer edges that way, so every part follows one
+  rule **[package]**), so `{{depth | ft}}` is `{{depth|ft}}` and
   `kind | eq : full` compares with `full`.
 - R3.3a A reference containing `,` is a comma list ("any of several"): its
   items are split at each `,` and trimmed. Lists are for section tags only
@@ -221,8 +222,8 @@ Specifiers:
 
 ## 4. Helpers
 
-- R4.1 `usesDescription(view | text)`: true when any variable or section tag's
-  reference, or any item of a comma list, is `@description`, from the parsed tokens (not the output). Text
+- R4.1 `usesDescription(view | text)`: true when any variable or section
+  tag's reference, or any item of a comma list, is `@description`, from the parsed tokens (not the output). Text
   that does not parse → false.
 - R4.2 `summaryLine(template, resource, options)`: for each name in
   `template.summary` that is an available field with a value (as for a
