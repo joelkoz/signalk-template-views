@@ -5,7 +5,7 @@
 import { declaredFields, own } from './context.js'
 import { parseViewText, viewTags } from './parse.js'
 import { MARKDOWN } from './render.js'
-import { isKnownMember, isKnownOperator, parseTag } from './tags.js'
+import { isKnownMember, isKnownOperator, parseTag, tagRefs } from './tags.js'
 import type { ResourceTemplate } from './types.js'
 
 export type ViewErrorCode =
@@ -18,6 +18,8 @@ export type ViewErrorCode =
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
   | 'format-in-section'
+  | 'list-not-in-section'
+  | 'list-with-specifier'
 
 export type ViewWarningCode =
   | 'undeclared-field'
@@ -75,22 +77,25 @@ export const validateViewText = (
     if (seen.has(name)) continue
     seen.add(name)
     const tag = parseTag(name)
-    if (tag.isMember) {
-      if (!isKnownMember(tag.ref)) {
+    // Each reference: the tag's one reference, or each item of a comma list.
+    for (const ref of tagRefs(tag)) {
+      if (ref.startsWith('@')) {
+        if (!isKnownMember(ref)) {
+          warnings.push({
+            code: 'unknown-member',
+            path,
+            tag: name,
+            message: `{{${name}}}: ${ref} is not a defined @ member; it renders empty`
+          })
+        }
+      } else if (!fields.has(ref)) {
         warnings.push({
-          code: 'unknown-member',
+          code: 'undeclared-field',
           path,
           tag: name,
-          message: `{{${name}}}: ${tag.ref} is not a defined @ member; it renders empty`
+          message: `{{${name}}}: "${ref}" is not a field the template's schema declares; it renders empty`
         })
       }
-    } else if (!fields.has(tag.ref)) {
-      warnings.push({
-        code: 'undeclared-field',
-        path,
-        tag: name,
-        message: `{{${name}}}: "${tag.ref}" is not a field the template's schema declares; it renders empty`
-      })
     }
     if (tag.operator !== undefined && !isKnownOperator(tag.operator)) {
       warnings.push({

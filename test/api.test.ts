@@ -341,6 +341,22 @@ describe('parseTag', () => {
     expect(parseTag(' @name | raw')).toMatchObject({ ref: '@name', isMember: true, format: 'raw' })
     expect(parseTag('depth|')).toMatchObject({ specifier: '', format: '' })
   })
+
+  it('trims only spaces, tabs and line breaks, so other whitespace stays in a literal', () => {
+    expect(parseTag('kind|eq:\u00a0x').literal).toBe('\u00a0x')
+    expect(parseTag('kind|eq:\t\nx\n')).toMatchObject({ operator: 'eq', literal: 'x' })
+  })
+
+  it('splits a comma list before the |, never a comparison literal', () => {
+    expect(parseTag(' a , @name ,b')).toMatchObject({
+      ref: 'a , @name ,b',
+      isMember: false,
+      refs: ['a', '@name', 'b']
+    })
+    expect(parseTag('@name,a').isMember).toBe(false)
+    expect(parseTag('kind|eq:a,b')).toMatchObject({ ref: 'kind', literal: 'a,b' })
+    expect(parseTag('kind|eq:a,b').refs).toBeUndefined()
+  })
 })
 
 describe('sections', () => {

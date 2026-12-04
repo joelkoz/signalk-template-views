@@ -89,8 +89,9 @@ either `expected`, the exact Markdown, or `failure`:
 - `unsupported-format`: the view's `format` is not `text/markdown`;
 - `invalid`: the view's `text` is not a string, is not valid Mustache, nests
   sections more than 64 deep (this package's limit), uses a partial or a
-  delimiter change, or puts a format in a section tag. (The specification
-  has a template provider reject that last one; failing the render is this
+  delimiter change, puts a format in a section tag, or uses a comma list
+  outside a section tag or with a specifier. (The specification has a
+  template provider reject the last two; failing the render is this
   package's choice, so those cases are marked `package`.)
 
 On any failure a client uses its fallback (§1.7).
@@ -104,8 +105,10 @@ the error codes in the order found; `warnings` lists each warning's `code` and
 `tag` (as written), once per distinct tag in each view, in tag order; for one
 tag, `unknown-member` or `undeclared-field` comes first, then
 `unknown-operator`, then `member-format`. When a text has more than one
-parse error, the first in the text is reported. The codes are this
-package's names:
+parse error, `invalid-mustache` wins when the text does not parse as
+Mustache at all; otherwise the first in the text is reported. A comma list
+gives one reference warning per bad item, all with the list's tag. The
+codes are this package's names:
 
 | Code | Kind | Meaning |
 |---|---|---|
@@ -118,6 +121,8 @@ package's names:
 | `partial-not-allowed` | error | `text` uses a partial |
 | `delimiter-change-not-allowed` | error | `text` changes the delimiters |
 | `format-in-section` | error | a section tag carries a format (`{{#fuel\|raw}}`) |
+| `list-not-in-section` | error | a comma list in a plain tag (`{{a,b}}`) |
+| `list-with-specifier` | error | a comma list with a specifier (`{{#a,b\|eq:x}}`) |
 | `undeclared-field` | warning | a tag names a field the schema does not declare |
 | `unknown-member` | warning | a tag names an `@` member the spec does not define |
 | `unknown-operator` | warning | a tag uses an operator the spec does not define |

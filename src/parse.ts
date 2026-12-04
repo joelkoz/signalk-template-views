@@ -18,6 +18,8 @@ export type ParseFailureCode =
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
   | 'format-in-section'
+  | 'list-not-in-section'
+  | 'list-with-specifier'
 
 export type ParseResult =
   | { ok: true; tokens: readonly Token[] }
@@ -68,10 +70,24 @@ const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
     if (t[0] === '=') {
       return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
     }
-    if ((t[0] === '#' || t[0] === '^') && parseTag(t[1]).format !== undefined) {
+    if (t[0] === '#' || t[0] === '^') {
+      const p = parseTag(t[1])
+      if (p.refs && p.specifier !== undefined) {
+        return {
+          code: 'list-with-specifier',
+          error: `a comma list takes no specifier: {{${t[0]}${t[1]}}}`
+        }
+      }
+      if (p.format !== undefined) {
+        return {
+          code: 'format-in-section',
+          error: `a section tag takes no format, only a reference, a comparison or a comma list: {{${t[0]}${t[1]}}}`
+        }
+      }
+    } else if ((t[0] === 'name' || t[0] === '&') && parseTag(t[1]).refs) {
       return {
-        code: 'format-in-section',
-        error: `a section tag takes no format, only a reference or a comparison: {{${t[0]}${t[1]}}}`
+        code: 'list-not-in-section',
+        error: `a comma list is allowed only in a section tag: {{${t[1]}}}`
       }
     }
     const children = t[4]
@@ -91,8 +107,9 @@ const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
 
 /**
  * Parse view text. Fails when it is not valid Mustache, nests sections more
- * than MAX_SECTION_DEPTH deep, uses a partial or a delimiter change, or puts
- * a format in a section tag (spec §1.7). The returned tokens are shared
+ * than MAX_SECTION_DEPTH deep, uses a partial or a delimiter change, puts
+ * a format in a section tag, or uses a comma list outside a section tag or
+ * with a specifier (spec §1.7). The returned tokens are shared
  * between callers and must not be modified.
  */
 export const parseViewText = (text: string): ParseResult => {

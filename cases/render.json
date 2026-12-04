@@ -571,6 +571,80 @@
       "expected": "ab"
     },
     {
+      "name": "A comma list section is shown when any reference has a value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#notes,website,depth}}any{{/notes,website,depth}}{{^notes,website,depth}}none{{/notes,website,depth}}",
+      "expected": "any"
+    },
+    {
+      "name": "A comma list section is hidden, and its inverted form shown, when none has a value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#notes,website,pumpOut}}any{{/notes,website,pumpOut}}{{^notes,website,pumpOut}}none{{/notes,website,pumpOut}}",
+      "expected": "none"
+    },
+    {
+      "name": "Each reference in a list is tested as its own section: zero is a value, false is not",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#pumpOut,maxLoa}}A{{/pumpOut,maxLoa}}{{#pumpOut,extra,skIcon}}B{{/pumpOut,extra,skIcon}}",
+      "expected": "A"
+    },
+    {
+      "name": "A comma list may include @ members",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#website,@description}}D{{/website,@description}}{{#website,@position}}P{{/website,@position}}",
+      "expected": "DP"
+    },
+    {
+      "name": "A comma list with only absent members and fields is false",
+      "template": "speedZone",
+      "resource": {
+        "name": "Z",
+        "feature": {
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": []
+          },
+          "properties": {}
+        }
+      },
+      "text": "{{^website,@position}}none{{/website,@position}}",
+      "expected": "none"
+    },
+    {
+      "name": "Spaces around commas are ignored",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{# notes , depth }}yes{{/ notes , depth }}",
+      "expected": "yes"
+    },
+    {
+      "name": "A comma list in a plain tag makes the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth,kind}}",
+      "failure": "invalid",
+      "package": true
+    },
+    {
+      "name": "A comma list with a specifier makes the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#depth,kind|eq:full}}x{{/depth,kind|eq:full}}",
+      "failure": "invalid",
+      "package": true
+    },
+    {
+      "name": "A comma in a comparison literal is not a list",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#kind|eq:full,dock}}A{{/kind|eq:full,dock}}{{kind|eq:full,dock}}",
+      "expected": "No"
+    },
+    {
       "name": "A LF in a value inside a table row becomes a space",
       "template": "marina",
       "resource": {

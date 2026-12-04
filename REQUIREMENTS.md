@@ -42,8 +42,9 @@ host's job when it renders the Markdown; the README says so.
 - R2.3a **[package]** Sections nested more than 64 deep
   (`MAX_SECTION_DEPTH`) make a text invalid (`nesting-too-deep`; a render
   fails with `invalid`). Every walk over the tokens is then bounded, so the
-  verdict on a text never depends on the caller's stack depth. Violations
-  are reported in document order: the first in the text wins.
+  verdict on a text never depends on the caller's stack depth. A text that
+  mustache.js cannot parse is `invalid-mustache`; otherwise the first
+  violation in document order is reported.
 - R2.4 Rendering walks the parsed tokens itself; it does not call
   `Mustache.render`. Stock rendering would split names on `.` (breaking
   `eq:2.5`) and push a section's string value onto the context stack (so
@@ -75,7 +76,8 @@ host's job when it renders the Markdown; the README says so.
   - `invalid`: `text` not a string, not valid Mustache, or uses a partial
     (`{{> x}}`) or a delimiter change (`{{=…=}}`); **[package]** also when a
     section tag carries a format (`{{#fuel|raw}}`), which §1.9 has a
-    provider reject;
+    provider reject; and when a comma list appears outside a section tag or
+    with a specifier (§1.7 rules; failing the render is **[package]**);
   - `error` **[package]**: a host formatter threw.
 - R3.2 `renderText(text, template, resource, options)` renders text directly
   (editor preview), with the same failures except `absent` and
@@ -89,8 +91,14 @@ host's job when it renders the Markdown; the README says so.
   format (`raw`, `value` or a unit); an empty specifier (`{{depth|}}`) is an
   empty format **[package]** and prints the bare display value. Whitespace
   around `|` and around a comparison's `:` is ignored (each part is
-  trimmed), so `{{depth | ft}}` is `{{depth|ft}}` and `kind | eq : full`
-  compares with `full`.
+  trimmed of spaces, tabs and line breaks, not other Unicode whitespace
+  **[package]**), so `{{depth | ft}}` is `{{depth|ft}}` and
+  `kind | eq : full` compares with `full`.
+- R3.3a A reference containing `,` is a comma list ("any of several"): its
+  items are split at each `,` and trimmed. Lists are for section tags only
+  and take no specifier (R3.6b). An empty item (`{{#a,,b}}`) is a
+  reference to no field: never shown, and validation warns
+  `undeclared-field` **[package]**.
 - R3.4 A reference starting with `@` is a member; anything else is a field.
 - R3.5 A field is available only if the template's `schema.properties`
   declares it (own key), its name matches §1.8, it is not reserved (§1.6,
@@ -130,7 +138,7 @@ Specifiers:
   `false` for booleans **[package]**), `""` for absent and objects/arrays.
 - `value`: for number fields, the formatter with `symbol: false`; for others,
   the bare display value.
-- any other non-operator specifier is a unit: for number fields, the formatter
+- any other format is a unit: for number fields, the formatter
   with `unit` set and `symbol: true`. If it returns `null`/`undefined`, the
   formatter is asked again for the bare display value (an unknown unit renders
   the bare display value). For non-number fields, the bare display value.
@@ -173,12 +181,20 @@ Specifiers:
   `null`, `""`, an object or an array, its type is not `object`/`array`,
   and: for a boolean, the value is `true`; for a number, a finite number
   **[package]**; otherwise any value. Zero is a value. A section on a member
-  is shown when `@name`, `@description` or `@template` is a non-empty
-  string, or, for the position members, when the resource is a Point. An
-  inverted section (`^`) is shown exactly when the matching section is not.
-  Comments render nothing.
+  **[package]** (the proposal defines sections on fields, comparisons and
+  lists) is shown when `@name`, `@description` or `@template` is a non-empty
+  string, or, for the position members, when the resource is a Point,
+  whatever the host's position formatter returns. A section on a comma list
+  is shown when any item would show its own section. An inverted section
+  (`^`) is shown exactly when the matching section is not. Comments render
+  nothing.
 - R3.6a A section tag takes no format: `{{#fuel|raw}}` and `{{^depth|ft}}`
   are invalid (R3.1, R5).
+- R3.6b A comma list is allowed only in a section tag and takes no
+  specifier: `{{a,b}}`, `{{{a,b}}}` and `{{#a,b|eq:x}}` are invalid. A
+  comparison's literal may contain commas (`{{#kind|eq:a,b}}` compares with
+  `a,b`): only a `,` before the `|` makes a list. The closing tag repeats the
+  list exactly, as Mustache requires.
 - R3.7 `{{x}}` applies `escapeMarkdown` (replacing Mustache's HTML escaping);
   `{{{x}}}` and `{{& x}}` insert the value unchanged.
 - R3.8 `escapeMarkdown`: line breaks (`\r\n`, `\r`, `\n`) become one space
@@ -206,7 +222,7 @@ Specifiers:
 ## 4. Helpers
 
 - R4.1 `usesDescription(view | text)`: true when any variable or section tag's
-  reference is `@description`, from the parsed tokens (not the output). Text
+  reference, or any item of a comma list, is `@description`, from the parsed tokens (not the output). Text
   that does not parse → false.
 - R4.2 `summaryLine(template, resource, options)`: for each name in
   `template.summary` that is an available field with a value (as for a
@@ -218,7 +234,7 @@ Specifiers:
   `summaryLine`; returns `{ markdown, source: 'view' | 'fields' }`.
 - R4.4 `displayFields`: available fields with a non-empty display value, in
   schema order, `{ field, title, value }`, unescaped. A `false` boolean is
-  listed with the value `No`.
+  listed with the value `No` **[package]**.
 
 ## 5. Validation (§1.9)
 
@@ -235,14 +251,17 @@ Errors, in this order per view (views in key order):
 - `text-not-string` (that view stops);
 - `invalid-mustache`, `nesting-too-deep` **[package]**,
   `partial-not-allowed`, `delimiter-change-not-allowed`,
-  `format-in-section` (one of them: the first in the text).
+  `format-in-section`, `list-not-in-section`, `list-with-specifier` (one of
+  them: `invalid-mustache` when mustache.js cannot parse the text,
+  otherwise the first violation in the text).
 
 Warnings, once per distinct tag per view, in tag order:
 
 Per tag, in this order:
 
 - `unknown-member` **[package]**, or `undeclared-field` (required by §1.9):
-  a field reference that is not an available field (R3.5);
+  a field reference that is not an available field (R3.5); for a comma
+  list, one warning per such item, in list order;
 - `unknown-operator` **[package]**;
 - `member-format` **[package]**: a format on a defined `@` member, which
   prints the plain value since none are defined.

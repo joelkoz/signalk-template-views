@@ -30,6 +30,10 @@
       "usesDescription": true
     },
     {
+      "text": "{{#website, @description}}x{{/website, @description}}",
+      "usesDescription": true
+    },
+    {
       "text": "{{#depth}}{{{@description}}}{{/depth}}",
       "usesDescription": true
     },

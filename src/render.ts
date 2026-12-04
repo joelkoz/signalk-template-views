@@ -5,7 +5,7 @@
 import { createContext, declaredFields, fieldType, own, type ViewContext } from './context.js'
 import { escapeMarkdown } from './escape.js'
 import { parseViewText, viewTags, type Token } from './parse.js'
-import { parseTag } from './tags.js'
+import { parseTag, tagRefs } from './tags.js'
 import type {
   FieldSchema,
   RenderOptions,
@@ -125,7 +125,7 @@ export const usesDescription = (view: TemplateView | string | undefined): boolea
   if (typeof text !== 'string') return false
   const parsed = parseViewText(text)
   if (!parsed.ok) return false
-  return viewTags(parsed.tokens).some((t) => parseTag(t.name).ref === '@description')
+  return viewTags(parsed.tokens).some((t) => tagRefs(parseTag(t.name)).includes('@description'))
 }
 
 const titleOf = (field: string, schema: FieldSchema): string => {

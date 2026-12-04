@@ -131,7 +131,12 @@ export type RenderFailure =
   | 'absent'
   /** The view's `format` is not `text/markdown`. */
   | 'unsupported-format'
-  /** The view's `text` is missing, not valid Mustache, or uses a partial or delimiter change. */
+  /**
+   * The view's `text` is missing or not a string, is not valid Mustache,
+   * nests sections too deep, uses a partial or a delimiter change, puts a
+   * format in a section tag, or uses a comma list outside a section tag or
+   * with a specifier (REQUIREMENTS R3.1).
+   */
   | 'invalid'
   /** A host formatter threw while rendering. */
   | 'error'

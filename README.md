@@ -19,7 +19,8 @@ that say how to display one of its resources. A marina template might say:
 This package turns a view and a resource into Markdown, following the
 specification's rules: unit-aware values (`{{depth}}` → `8 ft`), format
 specifiers (`{{depth|m}}`, `{{depth|value}}`, `{{depth|raw}}`), conditions
-(`{{#kind|eq:full}}…{{/kind|eq:full}}`), `@` members such as `@name` and
+(`{{#kind|eq:full}}…{{/kind|eq:full}}`, and "any of several":
+`{{#fuel,water}}…{{/fuel,water}}`), `@` members such as `@name` and
 `@position`, and Markdown escaping. It also validates views for template
 providers, and ships language-neutral test cases.
 
@@ -55,9 +56,8 @@ const { markdown } = renderSummary(template, resource, { formatters })
 The result is GitHub-Flavored Markdown. Render it with your Markdown renderer;
 a summary may be reduced to plain text and truncated.
 
-**Security.** The specification (§1.7) says it plainly: rendered output is
-untrusted, and the host sanitizes it before display. A view's text comes from whoever
-published the template, and `{{{x}}}` inserts values unchanged, so the
+**Security.** Rendered output is untrusted, and the host sanitizes it
+before display (§1.7). A view's text comes from whoever published the template, and `{{{x}}}` inserts values unchanged, so the
 Markdown can contain raw HTML and links with any URL scheme. Only `{{x}}`
 values are escaped, and even an escaped value can supply a link's URL
 (`[site]({{website}})`). Render it with raw HTML disabled or sanitized, and filter
@@ -94,7 +94,8 @@ import { validateViews, isValidPropertyName } from 'signalk-template-views'
 
 const { valid, errors, warnings } = validateViews(template)
 // errors: reasons to reject the template (bad shape, unsupported format,
-//   invalid Mustache, partials, delimiter changes, a format in a section tag)
+//   invalid Mustache, partials, delimiter changes, a format in a section tag,
+//   a comma list outside a section tag or with a specifier)
 // warnings: tags that name fields the schema does not declare, and more
 ```
 
@@ -109,7 +110,7 @@ const { valid, errors, warnings } = validateViews(template)
 | `renderText(text, template, resource, options?)` | Render view text directly (live preview in an editor) |
 | `renderSummary(template, resource, options?)` | The summary view, or the `summary` field-list fallback |
 | `summaryLine(template, resource, options?)` | The `summary` field-list line alone |
-| `displayFields(template, resource, options?)` | Fields with a value, titled, for a host's own detail display |
+| `displayFields(template, resource, options?)` | Fields that display a value, titled, for a host's own detail display |
 | `usesDescription(view)` | Whether the view's tags place `@description` |
 | `validateViews(template)`, `validateViewText(text, template?)` | Template-provider validation |
 | `escapeMarkdown(value)` | The Markdown escaping `{{x}}` applies |

@@ -294,6 +294,8 @@ export const createContext = (
   }
 
   const resolveVariable = (p: ParsedTag): string => {
+    // A comma list is only for sections; the parse rejects it here.
+    if (p.refs) return ''
     if (p.operator !== undefined) {
       // A comparison prints Yes or No; one with an unknown operator prints
       // nothing.
@@ -317,6 +319,9 @@ export const createContext = (
 
   /** A section's test: a comparison holds, or the reference has a value. */
   const resolveSection = (p: ParsedTag): boolean => {
+    // Any of several: shown when any reference would show its own section.
+    // (A list with a specifier is rejected by the parse.)
+    if (p.refs) return p.refs.some((ref) => section(ref))
     // An operator the client does not know makes the section false.
     if (p.operator !== undefined) return p.operator === 'eq' && equals(p)
     // A format in a section tag is invalid and never reaches here (the
