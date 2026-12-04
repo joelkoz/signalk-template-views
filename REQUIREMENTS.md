@@ -206,8 +206,7 @@ Specifiers:
   - a `+` or `-` gets one when a space, a tab or the end of the value
     follows it;
   - the `.` or `)` after a run of digits gets one when a space, a tab or the
-    end follows it.
-
+    end follows it;
   - a leading run of `#` (`## Note`, an ATX heading) gets a backslash on
     its first `#` when a space, a tab or the end follows the run;
   - a value made only of hyphens (`-`, `--`, `---`, a setext underline or
@@ -231,8 +230,8 @@ Specifiers:
   `{{& @description}}`, with or without a format) whose reference is
   `@description`, inside a section or not. A section tag that only tests
   it (`{{#@description}}`, `{{^@description}}`, or a comma list containing
-  it) does not count. A comparison (`{{@description|eq:x}}`) prints `Yes` or
-  `No`, not the description, so it does not count either **[package]**.
+  it) does not count. A comparison (`{{@description|eq:x}}`) prints `Yes`,
+  `No` or nothing, not the description, so it does not count either.
   Decided from the parsed tokens, not the output. Text that does not parse
   → false.
 - R4.2 `summaryLine(template, resource, options)`: for each name in

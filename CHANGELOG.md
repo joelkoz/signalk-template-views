@@ -7,7 +7,8 @@
   inside a section or not), following the revised §1.7. A section that only
   tests it (`{{#@description}}`, `{{^@description}}`, or a comma list
   containing it) no longer counts, so the host shows the description
-  itself. A comparison (`{{@description|eq:x}}`) does not count either.
+  itself. A comparison (`{{@description|eq:x}}`) prints `Yes` or `No`, not
+  the description, so it does not count either.
 - The escaping of a leading `#` run (`## Note`) and of a value made only of
   hyphens (`--`) is now in the specification; their test cases are no
   longer marked `package`. Output is unchanged.

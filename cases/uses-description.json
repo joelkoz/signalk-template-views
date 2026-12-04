@@ -1,5 +1,5 @@
 {
-  "description": "Whether a view places the description: true when the view prints @description, with a {{@description}} or {{{@description}}} tag (inside a section or not). A section that only tests it, alone or in a comma list, does not count. Decided from the parsed tags; a view that does not parse is false. The case marked `package` (a comparison, which prints Yes or No) is this package's choice.",
+  "description": "Whether a view places the description: true when the view prints @description, with a {{@description}} or {{{@description}}} tag (inside a section or not). A section that only tests it, alone or in a comma list, does not count. Decided from the parsed tags; a view that does not parse is false. A comparison prints Yes or No, not the description, so it does not count.",
   "cases": [
     {
       "text": "{{{@description}}}",
@@ -50,6 +50,14 @@
       "usesDescription": false
     },
     {
+      "text": "{{@description|eq:x}}",
+      "usesDescription": false
+    },
+    {
+      "text": "{{@description|gt:x}}",
+      "usesDescription": false
+    },
+    {
       "text": "{{#depth}}{{{@description}}}{{/depth}}",
       "usesDescription": true
     },
@@ -76,11 +84,6 @@
     {
       "text": "{{#@description}}unclosed",
       "usesDescription": false
-    },
-    {
-      "text": "{{@description|eq:x}}",
-      "usesDescription": false,
-      "package": true
     }
   ]
 }

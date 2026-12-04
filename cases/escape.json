@@ -162,6 +162,10 @@
       "escaped": "--x"
     },
     {
+      "value": "## ",
+      "escaped": "\\## "
+    },
+    {
       "value": "a. b",
       "escaped": "a. b"
     },
@@ -234,6 +238,11 @@
     {
       "value": "   ## x",
       "escaped": "   \\## x",
+      "package": true
+    },
+    {
+      "value": "  --",
+      "escaped": "  \\--",
       "package": true
     },
     {
