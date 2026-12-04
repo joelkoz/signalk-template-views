@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1
+## 0.2.0
 
 - **Behaviour change:** `usesDescription` is true only when the view
   **prints** `@description` (`{{@description}}`, `{{{@description}}}`,
