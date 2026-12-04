@@ -83,7 +83,7 @@ describe('failures', () => {
       }
     }
     expect(renderSummary(marina, smith, { formatters })).toEqual({
-      markdown: 'Full service · 2\\.4384 · Fuel',
+      markdown: 'Full service · 2.4384 · Fuel',
       source: 'fields'
     })
     expect(displayFields(marina, smith, { formatters })[0]).toEqual({
@@ -100,7 +100,7 @@ describe('failures', () => {
     }
     expect(renderText('{{depth}} {{{depth}}} {{updated}}', marina, smith, { formatters })).toEqual({
       ok: true,
-      markdown: '2\\.4384 2.4384 2026-12-04T15:30:00Z'
+      markdown: '2.4384 2.4384 2026-12-04T15:30:00Z'
     })
   })
 
@@ -112,7 +112,7 @@ describe('failures', () => {
         throw new Error('getter')
       }
     })
-    expect(summaryLine(marina, smith, { formatters })).toBe('Full service · 2\\.4384 · Fuel')
+    expect(summaryLine(marina, smith, { formatters })).toBe('Full service · 2.4384 · Fuel')
     expect(renderText('{{depth}}', marina, smith, { formatters })).toMatchObject({
       ok: false,
       reason: 'error'
@@ -248,12 +248,13 @@ describe('resourceBag', () => {
 })
 
 describe('displayFields', () => {
-  it('lists fields with a value, in schema order, unescaped', () => {
+  it('lists fields that display a value, a false boolean as No, in schema order, unescaped', () => {
     expect(displayFields(marina, smith)).toEqual([
       { field: 'depth', title: 'Depth', value: '2.4384' },
       { field: 'maxLoa', title: 'Max LOA', value: '0' },
       { field: 'length', title: 'Length', value: '12' },
       { field: 'fuel', title: 'Fuel', value: 'Yes' },
+      { field: 'pumpOut', title: 'Pump-out', value: 'No' },
       { field: 'vhf', title: 'VHF channel', value: '16' },
       { field: 'kind', title: 'Kind', value: 'Full service' },
       { field: 'fuelType', title: 'Fuel type', value: 'diesel' },
@@ -323,7 +324,38 @@ describe('parseTag', () => {
       tag: 'depth|ft',
       ref: 'depth',
       isMember: false,
-      specifier: 'ft'
+      specifier: 'ft',
+      format: 'ft'
     })
+  })
+
+  it('trims whitespace around | and around a comparison\'s :', () => {
+    expect(parseTag('kind | eq : full ')).toEqual({
+      tag: 'kind | eq : full ',
+      ref: 'kind',
+      isMember: false,
+      specifier: 'eq : full',
+      operator: 'eq',
+      literal: 'full'
+    })
+    expect(parseTag(' @name | raw')).toMatchObject({ ref: '@name', isMember: true, format: 'raw' })
+    expect(parseTag('depth|')).toMatchObject({ specifier: '', format: '' })
+  })
+})
+
+describe('sections', () => {
+  it('never call a formatter: a section tests the stored value', () => {
+    let calls = 0
+    const formatters = {
+      number: () => {
+        calls++
+        return 'x'
+      }
+    }
+    expect(renderText('{{#depth}}a{{/depth}}{{^maxLoa}}b{{/maxLoa}}', marina, smith, { formatters })).toEqual({
+      ok: true,
+      markdown: 'a'
+    })
+    expect(calls).toBe(0)
   })
 })

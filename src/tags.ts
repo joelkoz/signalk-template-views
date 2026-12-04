@@ -3,9 +3,10 @@
  *
  * A tag name is a field reference or an `@` member, optionally followed by
  * `|` and a specifier. Everything before the first `|` is the reference, so
- * colons in field names need no quoting. A specifier that contains `:` is an
- * operator (`<operator>:<literal>`); any other specifier is a format
- * (`value`, `raw` or a unit).
+ * colons in field names need no quoting. A specifier that contains `:` is a
+ * comparison (`<operator>:<literal>`); any other specifier is a format
+ * (`value`, `raw` or a unit). Whitespace around `|` and around a
+ * comparison's `:` is ignored.
  */
 
 /** The `@` members the spec defines. */
@@ -32,24 +33,32 @@ export interface ParsedTag {
   isMember: boolean
   /** Everything after the first `|`, or undefined when there is no `|`. */
   specifier?: string
-  /** For an operator specifier, the text before its first `:`. */
+  /** For a comparison, the text before its first `:`. */
   operator?: string
-  /** For an operator specifier, the text after its first `:`. */
+  /** For a comparison, the text after its first `:`. */
   literal?: string
+  /** For a specifier without `:`: a format such as `raw`, `value` or a unit. */
+  format?: string
 }
 
-/** Split a tag name into its reference and specifier. */
+/**
+ * Split a tag name into its reference and specifier. Each part is trimmed,
+ * so `{{depth | ft}}` is `{{depth|ft}}` and `kind | eq: full` compares with
+ * `full`.
+ */
 export const parseTag = (tag: string): ParsedTag => {
   const bar = tag.indexOf('|')
-  const ref = bar < 0 ? tag : tag.slice(0, bar)
+  const ref = (bar < 0 ? tag : tag.slice(0, bar)).trim()
   const parsed: ParsedTag = { tag, ref, isMember: ref.startsWith('@') }
   if (bar >= 0) {
-    const specifier = tag.slice(bar + 1)
+    const specifier = tag.slice(bar + 1).trim()
     parsed.specifier = specifier
     const colon = specifier.indexOf(':')
     if (colon >= 0) {
-      parsed.operator = specifier.slice(0, colon)
-      parsed.literal = specifier.slice(colon + 1)
+      parsed.operator = specifier.slice(0, colon).trim()
+      parsed.literal = specifier.slice(colon + 1).trim()
+    } else {
+      parsed.format = specifier
     }
   }
   return parsed

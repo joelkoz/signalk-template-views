@@ -20,7 +20,14 @@
       "template": "marina",
       "resource": "smith",
       "text": "{{depth|m}} / {{depth|fathom}}",
-      "expected": "2\\.4 m / 1\\.3 fathom"
+      "expected": "2.4 m / 1.3 fathom"
+    },
+    {
+      "name": "Spaces around | and around a comparison's : are ignored",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth | m}} {{kind | eq : full}}{{#kind | eq: full }} A{{/kind | eq: full }}",
+      "expected": "2.4 m Yes A"
     },
     {
       "name": "An unknown unit renders the bare display value",
@@ -41,7 +48,7 @@
       "template": "marina",
       "resource": "smith",
       "text": "{{depth|raw}}",
-      "expected": "2\\.4384"
+      "expected": "2.4384"
     },
     {
       "name": "Zero is a value",
@@ -51,11 +58,30 @@
       "expected": "LOA 0 ft"
     },
     {
-      "name": "A boolean is Yes when true and empty when false",
+      "name": "A boolean prints Yes or No; its section is shown when it is true",
       "template": "marina",
       "resource": "smith",
-      "text": "Fuel: {{fuel}}; Pump-out: [{{pumpOut}}]{{^pumpOut}} No{{/pumpOut}}",
-      "expected": "Fuel: Yes; Pump-out: [] No"
+      "text": "Fuel: {{fuel}}; Pump-out: {{pumpOut}}{{#fuel}} [fuel]{{/fuel}}{{#pumpOut}} [pump-out]{{/pumpOut}}{{^pumpOut}} [no pump-out]{{/pumpOut}}",
+      "expected": "Fuel: Yes; Pump-out: No [fuel] [no pump-out]"
+    },
+    {
+      "name": "An absent boolean prints empty",
+      "template": "marina",
+      "resource": {
+        "name": "R",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {}
+        }
+      },
+      "text": "[{{fuel}}]{{^fuel}} none{{/fuel}}",
+      "expected": "[] none"
     },
     {
       "name": "A boolean's raw value is true or false",
@@ -114,18 +140,18 @@
       "expected": "marina (harbour)"
     },
     {
-      "name": "An unknown operator makes a section false; as a variable it renders the bare display value",
+      "name": "An unknown operator makes a section false and a variable empty",
       "template": "marina",
       "resource": "smith",
-      "text": "{{#depth|lt:3}}shallow{{/depth|lt:3}}{{^depth|lt:3}}unknown{{/depth|lt:3}} {{depth|lt:3}}",
-      "expected": "unknown 8 ft"
+      "text": "{{#depth|lt:3}}shallow{{/depth|lt:3}}{{^depth|lt:3}}unknown{{/depth|lt:3}}[{{depth|lt:3}}]",
+      "expected": "unknown[]"
     },
     {
-      "name": "eq used as a variable reads Yes or empty",
+      "name": "A comparison prints Yes or No",
       "template": "marina",
       "resource": "smith",
-      "text": "[{{kind|eq:full}}][{{kind|eq:dock}}]",
-      "expected": "[Yes][]"
+      "text": "[{{kind|eq:full}}][{{kind|eq:dock}}][{{website|eq:x}}]",
+      "expected": "[Yes][No][No]"
     },
     {
       "name": "Absent, empty and null values are empty",
@@ -182,7 +208,7 @@
       "template": "marina",
       "resource": "smith",
       "text": "{{vhf}} {{depth|value}} {{maxLoa}}",
-      "expected": "16 2\\.4384 0",
+      "expected": "16 2.4384 0",
       "formatted": {},
       "package": true
     },
@@ -253,6 +279,30 @@
       "package": true
     },
     {
+      "name": "A value of the wrong type for a number or boolean field has no value for a section",
+      "template": "marina",
+      "resource": {
+        "name": "R",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {
+            "depth": "2.4",
+            "fuel": "yes",
+            "notes": 5
+          }
+        }
+      },
+      "text": "{{#depth}}d{{/depth}}{{#fuel}}f{{/fuel}}{{#notes}}n{{/notes}}",
+      "expected": "n",
+      "package": true
+    },
+    {
       "name": "A field with no type is shown by its stored value's type",
       "template": {
         "resourceType": "notes",
@@ -276,8 +326,8 @@
           "d": "x"
         }
       },
-      "text": "{{a}} [{{b}}] {{c}} {{d}}",
-      "expected": "Yes [] 2 x",
+      "text": "{{a}} {{b}} {{c}} {{d}}{{#b}} b{{/b}}",
+      "expected": "Yes No 2 x",
       "package": true
     },
     {
@@ -350,11 +400,19 @@
       "package": true
     },
     {
-      "name": "A false boolean's raw value is non-empty, so a raw section shows",
+      "name": "A format in a section tag makes the view invalid",
       "template": "marina",
       "resource": "smith",
-      "text": "{{#pumpOut|raw}}raw:{{pumpOut|raw}}{{/pumpOut|raw}}",
-      "expected": "raw:false",
+      "text": "{{#pumpOut|raw}}x{{/pumpOut|raw}}",
+      "failure": "invalid",
+      "package": true
+    },
+    {
+      "name": "A format in an inverted section tag makes the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{^depth|ft}}x{{/depth|ft}}",
+      "failure": "invalid",
       "package": true
     },
     {
@@ -397,7 +455,7 @@
       "template": "marina",
       "resource": "smith",
       "text": "{{@latitude}}, {{@longitude}}; {{@position}}",
-      "expected": "24\\.71, \\-81.09; 24\\.71, -81.09",
+      "expected": "24.71, -81.09; 24.71, -81.09",
       "formatted": {},
       "package": true
     },
@@ -428,7 +486,7 @@
       "template": "bridge",
       "resource": "cardSound",
       "text": "{{@latitude}} {{@longitude}} {{@position}}",
-      "expected": "25\\.29 \\-80.37 25\\.29, -80.37",
+      "expected": "25.29 -80.37 25.29, -80.37",
       "formatted": {},
       "package": true
     },
@@ -447,11 +505,18 @@
       "expected": "M"
     },
     {
-      "name": "Format specifiers on @ members render the bare value",
+      "name": "Formats on @ members render the plain value",
       "template": "marina",
       "resource": "smith",
-      "text": "{{@template|value}} {{@template|ft}}",
-      "expected": "Marina Marina"
+      "text": "{{@template|value}} {{@template|ft}} {{@template | raw}}",
+      "expected": "Marina Marina Marina"
+    },
+    {
+      "name": "A section on an @ member is shown when it has a value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#@name}}N{{/@name}}{{#@position}}P{{/@position}}{{#@description}}D{{/@description}}",
+      "expected": "NPD"
     },
     {
       "name": "A member whose value is not a string is empty and never matches eq",

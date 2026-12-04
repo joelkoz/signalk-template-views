@@ -3,6 +3,7 @@
  */
 
 import Mustache from 'mustache'
+import { parseTag } from './tags.js'
 
 /**
  * A parsed Mustache token, as mustache.js produces it:
@@ -16,6 +17,7 @@ export type ParseFailureCode =
   | 'nesting-too-deep'
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
+  | 'format-in-section'
 
 export type ParseResult =
   | { ok: true; tokens: readonly Token[] }
@@ -66,6 +68,12 @@ const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
     if (t[0] === '=') {
       return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
     }
+    if ((t[0] === '#' || t[0] === '^') && parseTag(t[1]).format !== undefined) {
+      return {
+        code: 'format-in-section',
+        error: `a section tag takes no format, only a reference or a comparison: {{${t[0]}${t[1]}}}`
+      }
+    }
     const children = t[4]
     if (children) {
       // The stack holds the top level plus one frame per open section.
@@ -83,8 +91,8 @@ const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
 
 /**
  * Parse view text. Fails when it is not valid Mustache, nests sections more
- * than MAX_SECTION_DEPTH deep, or uses a partial or a delimiter change
- * (spec §1.7). The returned tokens are shared
+ * than MAX_SECTION_DEPTH deep, uses a partial or a delimiter change, or puts
+ * a format in a section tag (spec §1.7). The returned tokens are shared
  * between callers and must not be modified.
  */
 export const parseViewText = (text: string): ParseResult => {

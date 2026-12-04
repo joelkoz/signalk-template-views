@@ -1,5 +1,5 @@
 {
-  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` escape a block marker after leading spaces or tabs, after up to three leading spaces, beyond the spec's minimum set (which the spec permits).",
+  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` go beyond the spec's minimum set, which the spec permits: a block marker after up to three leading spaces, a run of `#` before a space (an ATX heading), and a value of only hyphens (a setext underline or thematic break).",
   "cases": [
     {
       "value": "plain text",
@@ -39,7 +39,7 @@
     },
     {
       "value": "2.5",
-      "escaped": "2\\.5"
+      "escaped": "2.5"
     },
     {
       "value": "100",
@@ -47,11 +47,87 @@
     },
     {
       "value": "#1",
-      "escaped": "\\#1"
+      "escaped": "#1"
     },
     {
       "value": "-",
       "escaped": "\\-"
+    },
+    {
+      "value": "- milk",
+      "escaped": "\\- milk"
+    },
+    {
+      "value": "1. milk",
+      "escaped": "1\\. milk"
+    },
+    {
+      "value": "-81.1",
+      "escaped": "-81.1"
+    },
+    {
+      "value": "2.4 m",
+      "escaped": "2.4 m"
+    },
+    {
+      "value": "#5",
+      "escaped": "#5"
+    },
+    {
+      "value": "#",
+      "escaped": "\\#"
+    },
+    {
+      "value": "+",
+      "escaped": "\\+"
+    },
+    {
+      "value": "1.",
+      "escaped": "1\\."
+    },
+    {
+      "value": "3)",
+      "escaped": "3\\)"
+    },
+    {
+      "value": "1)x",
+      "escaped": "1)x"
+    },
+    {
+      "value": "+1 555 0100",
+      "escaped": "+1 555 0100"
+    },
+    {
+      "value": "-\tx",
+      "escaped": "\\-\tx"
+    },
+    {
+      "value": "#\tx",
+      "escaped": "\\#\tx"
+    },
+    {
+      "value": "1.\tx",
+      "escaped": "1\\.\tx"
+    },
+    {
+      "value": "=5",
+      "escaped": "\\=5"
+    },
+    {
+      "value": ">5",
+      "escaped": "\\>5"
+    },
+    {
+      "value": "-- x",
+      "escaped": "-- x"
+    },
+    {
+      "value": "- - -",
+      "escaped": "\\- - -"
+    },
+    {
+      "value": "-\nitem",
+      "escaped": "\\- item"
     },
     {
       "value": "a. b",
@@ -111,6 +187,51 @@
     {
       "value": "   + item",
       "escaped": "   \\+ item",
+      "package": true
+    },
+    {
+      "value": " -5",
+      "escaped": " -5",
+      "package": true
+    },
+    {
+      "value": "  2.4 m",
+      "escaped": "  2.4 m",
+      "package": true
+    },
+    {
+      "value": "## heading",
+      "escaped": "\\## heading",
+      "package": true
+    },
+    {
+      "value": "###",
+      "escaped": "\\###",
+      "package": true
+    },
+    {
+      "value": "##5",
+      "escaped": "##5",
+      "package": true
+    },
+    {
+      "value": "   ## x",
+      "escaped": "   \\## x",
+      "package": true
+    },
+    {
+      "value": "--",
+      "escaped": "\\--",
+      "package": true
+    },
+    {
+      "value": "---",
+      "escaped": "\\---",
+      "package": true
+    },
+    {
+      "value": "--- ",
+      "escaped": "\\--- ",
       "package": true
     }
   ]

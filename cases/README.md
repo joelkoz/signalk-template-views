@@ -88,8 +88,10 @@ either `expected`, the exact Markdown, or `failure`:
 - `absent`: the template has no view by that name;
 - `unsupported-format`: the view's `format` is not `text/markdown`;
 - `invalid`: the view's `text` is not a string, is not valid Mustache, nests
-  sections more than 64 deep (this package's limit), or uses a partial or a
-  delimiter change.
+  sections more than 64 deep (this package's limit), uses a partial or a
+  delimiter change, or puts a format in a section tag. (The specification
+  has a template provider reject that last one; failing the render is this
+  package's choice, so those cases are marked `package`.)
 
 On any failure a client uses its fallback (§1.7).
 
@@ -99,9 +101,9 @@ On any failure a client uses its fallback (§1.7).
 fixture template is not otherwise a valid template: it declares a reserved
 name on purpose). `errors` lists
 the error codes in the order found; `warnings` lists each warning's `code` and
-`tag`, once per distinct tag in each view, in tag order; for one tag,
-`whitespace-around-separator` comes first, then `unknown-member` or
-`undeclared-field`, then `unknown-operator`. When a text has more than one
+`tag` (as written), once per distinct tag in each view, in tag order; for one
+tag, `unknown-member` or `undeclared-field` comes first, then
+`unknown-operator`, then `member-format`. When a text has more than one
 parse error, the first in the text is reported. The codes are this
 package's names:
 
@@ -115,10 +117,11 @@ package's names:
 | `nesting-too-deep` | error | sections nest more than 64 deep (this package's limit) |
 | `partial-not-allowed` | error | `text` uses a partial |
 | `delimiter-change-not-allowed` | error | `text` changes the delimiters |
+| `format-in-section` | error | a section tag carries a format (`{{#fuel\|raw}}`) |
 | `undeclared-field` | warning | a tag names a field the schema does not declare |
 | `unknown-member` | warning | a tag names an `@` member the spec does not define |
 | `unknown-operator` | warning | a tag uses an operator the spec does not define |
-| `whitespace-around-separator` | warning | a tag has whitespace before or after `\|` |
+| `member-format` | warning | a tag puts a format on an `@` member; none are defined, so it prints the plain value |
 
 Another implementation may use its own codes; map them, or compare only
 `valid` and the warning tags.

@@ -207,7 +207,8 @@ export const createContext = (
     const type = fieldType(schema)
     if (type === 'object' || type === 'array') return ''
     if (type === 'boolean' || (type === undefined && typeof value === 'boolean')) {
-      return value === true ? 'Yes' : ''
+      // A wrong-typed value in a boolean field shows nothing.
+      return value === true ? 'Yes' : value === false ? 'No' : ''
     }
     const title = enumTitle(schema, value)
     if (title !== undefined) return title
@@ -225,6 +226,26 @@ export const createContext = (
   const isNumberField = (schema: FieldSchema) => {
     const t = fieldType(schema)
     return t === 'number' || t === 'integer'
+  }
+
+  /**
+   * Whether a field has a value, for a section: present and not empty, and
+   * the kind of value its type displays. A boolean has a value only when
+   * true. Decided from the stored value, so it never calls a formatter.
+   */
+  const hasValue = (field: string, schema: FieldSchema): boolean => {
+    const value = own(bag, field)
+    if (isAbsent(value) || typeof value === 'object') return false
+    const type = fieldType(schema)
+    if (type === 'object' || type === 'array') return false
+    if (type === 'boolean' || (type === undefined && typeof value === 'boolean')) {
+      return value === true
+    }
+    if (enumTitle(schema, value) !== undefined) return true
+    if (type === 'number' || type === 'integer' || (type === undefined && typeof value === 'number')) {
+      return typeof value === 'number' && Number.isFinite(value)
+    }
+    return true
   }
 
   const positionText = (part: 'position' | 'latitude' | 'longitude'): string => {
@@ -274,29 +295,40 @@ export const createContext = (
 
   const resolveVariable = (p: ParsedTag): string => {
     if (p.operator !== undefined) {
-      // `eq` reads as a yes/no value; an unknown operator renders the bare
-      // display value, like any unknown specifier.
-      if (p.operator === 'eq') return equals(p) ? 'Yes' : ''
-      return bareDisplay(p)
+      // A comparison prints Yes or No; one with an unknown operator prints
+      // nothing.
+      if (p.operator === 'eq') return equals(p) ? 'Yes' : 'No'
+      return ''
     }
+    // No formats are defined for members: any format prints the plain value.
     if (p.isMember) return member(p.ref).display
     const schema = fields.get(p.ref)
     if (!schema) return ''
-    const spec = p.specifier
-    if (spec === undefined) return fieldDisplay(p.ref, schema)
-    if (spec === 'raw') {
+    const format = p.format
+    if (format === undefined || format === '') return fieldDisplay(p.ref, schema)
+    if (format === 'raw') {
       const value = own(bag, p.ref)
       return typeof value === 'object' ? '' : (storedString(value) ?? '')
     }
-    if (spec === 'value') return fieldDisplay(p.ref, schema, undefined, false)
-    // A unit. It applies to numbers; elsewhere it is an unknown specifier.
-    return isNumberField(schema) ? fieldDisplay(p.ref, schema, spec) : fieldDisplay(p.ref, schema)
+    if (format === 'value') return fieldDisplay(p.ref, schema, undefined, false)
+    // A unit. It applies to numbers; elsewhere it is an unknown format.
+    return isNumberField(schema) ? fieldDisplay(p.ref, schema, format) : fieldDisplay(p.ref, schema)
   }
 
-  const bareDisplay = (p: ParsedTag): string => {
-    if (p.isMember) return member(p.ref).display
+  /** A section's test: a comparison holds, or the reference has a value. */
+  const resolveSection = (p: ParsedTag): boolean => {
+    // An operator the client does not know makes the section false.
+    if (p.operator !== undefined) return p.operator === 'eq' && equals(p)
+    // A format in a section tag is invalid and never reaches here (the
+    // parse rejects it); the test ignores it regardless.
+    if (p.isMember) {
+      if (p.ref === '@position' || p.ref === '@latitude' || p.ref === '@longitude') {
+        return pointPosition(resource) !== undefined
+      }
+      return (member(p.ref).stored ?? '') !== ''
+    }
     const schema = fields.get(p.ref)
-    return schema ? fieldDisplay(p.ref, schema) : ''
+    return schema !== undefined && hasValue(p.ref, schema)
   }
 
   const variables = new Map<string, string>()
@@ -314,13 +346,7 @@ export const createContext = (
   const section = (tag: string): boolean => {
     let v = sections.get(tag)
     if (v === undefined) {
-      const p = parseTag(tag)
-      if (p.operator !== undefined) {
-        // An operator the client does not know makes the section false.
-        v = p.operator === 'eq' ? equals(p) : false
-      } else {
-        v = variable(tag) !== ''
-      }
+      v = resolveSection(parseTag(tag))
       sections.set(tag, v)
     }
     return v

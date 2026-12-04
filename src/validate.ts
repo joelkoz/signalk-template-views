@@ -17,12 +17,13 @@ export type ViewErrorCode =
   | 'nesting-too-deep'
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
+  | 'format-in-section'
 
 export type ViewWarningCode =
   | 'undeclared-field'
   | 'unknown-member'
   | 'unknown-operator'
-  | 'whitespace-around-separator'
+  | 'member-format'
 
 export interface ValidationIssue<C extends string = string> {
   code: C
@@ -74,17 +75,6 @@ export const validateViewText = (
     if (seen.has(name)) continue
     seen.add(name)
     const tag = parseTag(name)
-    if (
-      tag.specifier !== undefined &&
-      (/\s$/.test(tag.ref) || /^\s/.test(tag.specifier))
-    ) {
-      warnings.push({
-        code: 'whitespace-around-separator',
-        path,
-        tag: name,
-        message: `{{${name}}}: whitespace around "|" is part of the name or specifier; write it without spaces`
-      })
-    }
     if (tag.isMember) {
       if (!isKnownMember(tag.ref)) {
         warnings.push({
@@ -107,7 +97,15 @@ export const validateViewText = (
         code: 'unknown-operator',
         path,
         tag: name,
-        message: `{{${name}}}: "${tag.operator}" is not a defined operator; a section with it is false`
+        message: `{{${name}}}: "${tag.operator}" is not a defined operator; it prints nothing, and a section with it is false`
+      })
+    }
+    if (tag.isMember && tag.format !== undefined && isKnownMember(tag.ref)) {
+      warnings.push({
+        code: 'member-format',
+        path,
+        tag: name,
+        message: `{{${name}}}: no formats are defined for ${tag.ref} yet; it prints the plain value`
       })
     }
   }

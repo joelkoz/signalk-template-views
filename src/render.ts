@@ -134,8 +134,9 @@ const titleOf = (field: string, schema: FieldSchema): string => {
 }
 
 /**
- * The template's fields that have a value, in schema order, with their
- * titles and display values (not escaped). A host can build its own field
+ * The template's fields that display a value, in schema order, with their
+ * titles and display values (not escaped). A false yes/no field is listed
+ * with the value `No`. A host can build its own field
  * display, the `detail` fallback, from it. A formatter that throws is
  * treated as giving no answer, so a fallback never fails.
  */
@@ -175,6 +176,8 @@ export const summaryLine = (
     if (typeof field !== 'string') continue
     const schema = fields.get(field)
     if (!schema) continue
+    // A field with no value is left out; so is a false yes/no field.
+    if (!ctx.section(field)) continue
     const value = ctx.variable(field)
     if (value === '') continue
     const isBoolean = fieldType(schema) === 'boolean'

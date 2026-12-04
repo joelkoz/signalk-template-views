@@ -26,6 +26,10 @@
       "usesDescription": true
     },
     {
+      "text": "{{ @description | raw }}",
+      "usesDescription": true
+    },
+    {
       "text": "{{#depth}}{{{@description}}}{{/depth}}",
       "usesDescription": true
     },

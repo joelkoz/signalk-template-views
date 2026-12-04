@@ -73,7 +73,9 @@ host's job when it renders the Markdown; the README says so.
   - `absent`: no own view by that name, or it is not an object;
   - `unsupported-format`: `format` present and not exactly `text/markdown`;
   - `invalid`: `text` not a string, not valid Mustache, or uses a partial
-    (`{{> x}}`) or a delimiter change (`{{=…=}}`);
+    (`{{> x}}`) or a delimiter change (`{{=…=}}`); **[package]** also when a
+    section tag carries a format (`{{#fuel|raw}}`), which §1.9 has a
+    provider reject;
   - `error` **[package]**: a host formatter threw.
 - R3.2 `renderText(text, template, resource, options)` renders text directly
   (editor preview), with the same failures except `absent` and
@@ -82,8 +84,13 @@ host's job when it renders the Markdown; the README says so.
 ### 3.2 Tag names
 
 - R3.3 The reference is everything before the first `|`; the specifier is
-  everything after it. A specifier containing `:` is an operator:
-  `<operator>:<literal>`, split at its first `:`.
+  everything after it. A specifier containing `:` is a comparison:
+  `<operator>:<literal>`, split at its first `:`. Any other specifier is a
+  format (`raw`, `value` or a unit); an empty specifier (`{{depth|}}`) is an
+  empty format **[package]** and prints the bare display value. Whitespace
+  around `|` and around a comparison's `:` is ignored (each part is
+  trimmed), so `{{depth | ft}}` is `{{depth|ft}}` and `kind | eq : full`
+  compares with `full`.
 - R3.4 A reference starting with `@` is a member; anything else is a field.
 - R3.5 A field is available only if the template's `schema.properties`
   declares it (own key), its name matches §1.8, it is not reserved (§1.6,
@@ -105,7 +112,8 @@ Bare display value (`{{f}}`), in order:
 
 1. absent, `null` or `""` → `""`; an object or array value → `""`;
 2. type `object` / `array` → `""`;
-3. boolean: `true` → `Yes`, anything else → `""`;
+3. boolean: `true` → `Yes`, `false` → `No`; any other value (a wrong-typed
+   value in a boolean field) → `""` **[package]**;
 4. an enumerated value with a title → the title. Titles come from
    `oneOf`/`anyOf` entries `{ "const": v, "title": t }` **[package]** (the
    proposal says "an `enum` value as its title" without naming the keyword;
@@ -128,12 +136,12 @@ Specifiers:
   the bare display value). For non-number fields, the bare display value.
 - A formatter returning `null`/`undefined` for a bare or `value` request falls
   back to `String(value)` **[package]**.
-- Operators: `eq:<literal>` is true when the stored value's string form
+- Comparisons: `eq:<literal>` holds when the stored value's string form
   (as for `raw`) equals the literal exactly. Absent and `null` never match
-  **[package]**; `""` matches `eq:`. In a section, an unknown operator is
-  false. As a variable **[package]**: `eq` renders `Yes` or `""`; an unknown
-  operator renders the bare display value (spec: "an unknown … specifier
-  renders the bare display value").
+  **[package]**; `""` matches `eq:`. As a variable a comparison prints
+  `Yes` when it holds and `No` otherwise, also on an absent or undeclared
+  field. With an unknown operator, a variable prints `""` and a section is
+  false.
 
 ### 3.4 `@` members
 
@@ -149,31 +157,51 @@ Specifiers:
   `[lon, lat]`, or, with no `feature.geometry`, a root `position` with finite
   `latitude`/`longitude` (notes) **[package]**. Otherwise position members are
   `""`.
-- Non-operator specifiers on members are ignored (bare value) **[package]**.
+- Formats on members are valid; none are defined, so every format prints
+  the member's plain value (spec: an unknown format renders the bare display
+  value). Validation warns (`member-format`) **[package]**.
 - A member whose value is not a string (`name: 5`) displays `""` and never
   matches `eq` **[package]**.
 - An unknown member is `""` and its sections are false.
 
 ### 3.5 Sections and escaping
 
-- R3.6 A section (`#`) is shown when its tag's variable value is non-empty
-  (or its operator is true); an inverted section (`^`) when not. Comments
-  render nothing. So `{{#flag|raw}}` is shown for a `false` boolean, whose
-  raw value `false` is non-empty; `{{#flag}}` is the presence test.
-- R3.6a Whitespace around `|` is not trimmed: `{{depth | ft}}` names the
-  field `depth ` and renders `""`. Validation warns
-  (`whitespace-around-separator`).
+- R3.6 A section (`#`) on a comparison is shown when it holds. A section on
+  a field is shown when the field **has a value**: decided from the stored
+  value, never from a formatter's output, so a section never calls one.
+  A field has a value when it is available (R3.5), its value is not absent,
+  `null`, `""`, an object or an array, its type is not `object`/`array`,
+  and: for a boolean, the value is `true`; for a number, a finite number
+  **[package]**; otherwise any value. Zero is a value. A section on a member
+  is shown when `@name`, `@description` or `@template` is a non-empty
+  string, or, for the position members, when the resource is a Point. An
+  inverted section (`^`) is shown exactly when the matching section is not.
+  Comments render nothing.
+- R3.6a A section tag takes no format: `{{#fuel|raw}}` and `{{^depth|ft}}`
+  are invalid (R3.1, R5).
 - R3.7 `{{x}}` applies `escapeMarkdown` (replacing Mustache's HTML escaping);
   `{{{x}}}` and `{{& x}}` insert the value unchanged.
 - R3.8 `escapeMarkdown`: line breaks (`\r\n`, `\r`, `\n`) become one space
-  each; then each of `` \ ` * _ [ ] < > | ~ & `` gets a backslash; then a
-  leading `#`, `+`, `-`, `=` (or `>`, already escaped) gets a backslash, else
-  the `.` or `)` after a leading run of digits gets one. "Leading" is
-  measured after the line-break replacement and after up to three leading
-  spaces **[package]**: CommonMark lets a block marker be indented that far
-  (four spaces or a tab start an indented code block, where a backslash
-  would show), and the spec permits escaping beyond its minimum. Nothing
-  else is escaped.
+  each; then each of `` \ ` * _ [ ] < > | ~ & `` gets a backslash; then, at
+  the start of the value:
+  - a `=` (or `>`, already escaped) always gets a backslash;
+  - a `#`, `+` or `-` gets one when a space, a tab or the end of the value
+    follows it;
+  - the `.` or `)` after a run of digits gets one when a space, a tab or the
+    end follows it.
+
+  So `- milk` and `1. milk` are escaped; `-81.1`, `2.4 m` and `#5` are not.
+  Beyond the spec's minimum, which it permits **[package]**:
+  - "the start" is measured after the line-break replacement and after up
+    to three leading spaces: CommonMark lets a block marker be indented that
+    far (four spaces or a tab start an indented code block, where a
+    backslash would show);
+  - a leading run of `#` followed by a space, a tab or the end (`## x`, an
+    ATX heading) gets a backslash on its first `#`;
+  - a value of only hyphens with optional trailing spaces or tabs (`--`, a
+    setext underline or thematic break) gets one on its first `-`.
+
+  Nothing else is escaped.
 
 ## 4. Helpers
 
@@ -181,14 +209,16 @@ Specifiers:
   reference is `@description`, from the parsed tokens (not the output). Text
   that does not parse → false.
 - R4.2 `summaryLine(template, resource, options)`: for each name in
-  `template.summary` that is an available field with a non-empty value: a
-  boolean field contributes its `title` (else its name), others their
-  display value; each escaped; joined with ` · `. **[package]** format,
+  `template.summary` that is an available field with a value (as for a
+  section, R3.6, so a `false` boolean is left out) and a non-empty display
+  value: a boolean field contributes its `title` (else its name), others
+  their display value; each escaped; joined with ` · `. **[package]** format,
   matching Freeboard-SK's existing summary line.
 - R4.3 `renderSummary`: the `summary` view when `renderView` succeeds, else
   `summaryLine`; returns `{ markdown, source: 'view' | 'fields' }`.
 - R4.4 `displayFields`: available fields with a non-empty display value, in
-  schema order, `{ field, title, value }`, unescaped.
+  schema order, `{ field, title, value }`, unescaped. A `false` boolean is
+  listed with the value `No`.
 
 ## 5. Validation (§1.9)
 
@@ -204,17 +234,21 @@ Errors, in this order per view (views in key order):
   including `null`);
 - `text-not-string` (that view stops);
 - `invalid-mustache`, `nesting-too-deep` **[package]**,
-  `partial-not-allowed`, `delimiter-change-not-allowed` (one of them: the
-  first found).
+  `partial-not-allowed`, `delimiter-change-not-allowed`,
+  `format-in-section` (one of them: the first in the text).
 
 Warnings, once per distinct tag per view, in tag order:
 
 Per tag, in this order:
 
-- `whitespace-around-separator` **[package]**: space before or after `|`;
 - `unknown-member` **[package]**, or `undeclared-field` (required by §1.9):
   a field reference that is not an available field (R3.5);
-- `unknown-operator` **[package]**.
+- `unknown-operator` **[package]**;
+- `member-format` **[package]**: a format on a defined `@` member, which
+  prints the plain value since none are defined.
+
+Tags are compared as written, so `{{depth|ft}}` and `{{depth | ft}}` are
+distinct tags.
 
 Unknown view names are validated like `detail` and `summary`.
 
