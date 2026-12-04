@@ -43,7 +43,7 @@ import { renderView, renderSummary, usesDescription } from 'signalk-template-vie
 const result = renderView(template, resource, 'detail', { formatters })
 if (result.ok) {
   showMarkdown(result.markdown)
-  // Show the resource's description yourself unless the view placed it.
+  // Show the resource's description yourself unless the view prints it.
   if (!usesDescription(template.views?.detail)) showDescription(resource.description)
 } else {
   showMyOwnFieldDisplay() // result.reason says why: absent, unsupported-format, invalid, error
@@ -112,7 +112,7 @@ const { valid, errors, warnings } = validateViews(template)
 | `renderSummary(template, resource, options?)` | The summary view, or the `summary` field-list fallback |
 | `summaryLine(template, resource, options?)` | The `summary` field-list line alone |
 | `displayFields(template, resource, options?)` | Fields that display a value, titled, for a host's own detail display |
-| `usesDescription(view)` | Whether the view's tags place `@description` |
+| `usesDescription(view)` | Whether the view prints `@description` (a section that only tests it does not count) |
 | `validateViews(template)`, `validateViewText(text, template?)` | Template-provider validation |
 | `escapeMarkdown(value)` | The Markdown escaping `{{x}}` applies |
 | `isValidPropertyName`, `PROPERTY_NAME_PATTERN`, `isReservedName` | Name rules |

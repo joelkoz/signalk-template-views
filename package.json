@@ -1,6 +1,6 @@
 {
   "name": "signalk-template-views",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reference renderer and validator for Signal K resource-template views: Mustache templates rendered to Markdown",
   "type": "module",
   "main": "./dist/index.cjs",

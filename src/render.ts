@@ -5,7 +5,7 @@
 import { createContext, declaredFields, fieldType, own, type ViewContext } from './context.js'
 import { escapeMarkdown } from './escape.js'
 import { parseViewText, viewTags, type Token } from './parse.js'
-import { parseTag, tagRefs } from './tags.js'
+import { parseTag } from './tags.js'
 import type {
   FieldSchema,
   RenderOptions,
@@ -115,17 +115,27 @@ export const renderView = (
 }
 
 /**
- * True when the view's tags include `@description` (spec §1.7): the view
- * has placed the resource's description, so the host does not show it
- * again. Decided from the parsed tags, not from the rendered output. A view
- * that does not parse never renders, so it is false.
+ * True when the view prints `@description` (spec §1.7): a `{{@description}}`
+ * or `{{{@description}}}` tag, inside a section or not. The view has then
+ * placed the resource's description, so the host does not show it again. A
+ * section that only tests it (`{{#@description}}`, `{{^@description}}`, or
+ * a comma list containing it) does not count, nor does a comparison
+ * (`{{@description|eq:x}}`, which prints Yes or No). Decided from the
+ * parsed tags, not from the rendered output. A view that does not parse
+ * never renders, so it is false.
  */
 export const usesDescription = (view: TemplateView | string | undefined): boolean => {
   const text = typeof view === 'string' ? view : own(view, 'text')
   if (typeof text !== 'string') return false
   const parsed = parseViewText(text)
   if (!parsed.ok) return false
-  return viewTags(parsed.tokens).some((t) => tagRefs(parseTag(t.name)).includes('@description'))
+  return viewTags(parsed.tokens).some((t) => {
+    // Only a tag that prints counts; a section that tests it does not.
+    if (t.type !== 'name' && t.type !== '&') return false
+    const p = parseTag(t.name)
+    // A comparison prints Yes or No, not the description.
+    return p.ref === '@description' && p.operator === undefined
+  })
 }
 
 const titleOf = (field: string, schema: FieldSchema): string => {

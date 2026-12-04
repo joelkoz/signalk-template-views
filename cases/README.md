@@ -18,7 +18,7 @@ formatter stubs described below, and compare.
 | `summary.json` | The one-line summary: the `summary` view, or the fallback `summary` field list |
 | `escape.json` | Markdown escaping of a `{{x}}` value |
 | `validate.json` | Validating a template's `views` the way a template provider must (§1.9) |
-| `uses-description.json` | Whether a view's tags place `@description` |
+| `uses-description.json` | Whether a view prints `@description` (a section that only tests it does not count) |
 
 Every file has a `description` and a `cases` array.
 

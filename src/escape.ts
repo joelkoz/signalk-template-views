@@ -20,18 +20,19 @@ const ORDINAL = /^\d+[.)]/
  * - line breaks (`\r\n`, `\r`, `\n`) become spaces;
  * - each of `` \ ` * _ [ ] < > | ~ & `` is preceded by a backslash;
  * - so is a `>` or `=` that starts the value;
- * - so is a `#`, `+` or `-` that starts the value, and the `.` or `)` after
- *   a run of digits that starts it, when a space, a tab or the end of the
- *   value follows it.
+ * - so is a `+` or `-` that starts the value, the first `#` of a run of `#`
+ *   that starts it, and the `.` or `)` after a run of digits that starts
+ *   it, when a space, a tab or the end of the value follows (the run, for
+ *   `#`);
+ * - so is the first `-` of a value made only of hyphens (a setext underline
+ *   or thematic break).
  *
  * Beyond the minimum, which the spec permits:
  *
  * - "starts the value" is measured after up to three leading spaces, since
  *   CommonMark lets a block marker be indented that far;
- * - a leading run of `#` followed by a space, a tab or the end (`## x`, an
- *   ATX heading) has its first `#` escaped;
- * - a value of only hyphens (`--`, a setext underline or thematic break)
- *   has its first `-` escaped.
+ * - hyphens followed only by spaces or tabs (`--- `) count as a value of
+ *   only hyphens.
  */
 export const escapeMarkdown = (value: string): string => {
   const oneLine = value.replace(/\r\n|\r|\n/g, ' ')

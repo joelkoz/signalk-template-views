@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.1
+
+- **Behaviour change:** `usesDescription` is true only when the view
+  **prints** `@description` (`{{@description}}`, `{{{@description}}}`,
+  inside a section or not), following the revised §1.7. A section that only
+  tests it (`{{#@description}}`, `{{^@description}}`, or a comma list
+  containing it) no longer counts, so the host shows the description
+  itself. A comparison (`{{@description|eq:x}}`) does not count either.
+- The escaping of a leading `#` run (`## Note`) and of a value made only of
+  hyphens (`--`) is now in the specification; their test cases are no
+  longer marked `package`. Output is unchanged.
+- Docs: §1.8 now names `,` among the characters a field name cannot
+  contain.
+
 ## 0.1.0
 
 First release: the reference renderer and validator for resource-template

@@ -1,5 +1,5 @@
 {
-  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` go beyond the spec's minimum set, which the spec permits: a block marker after up to three leading spaces, a run of `#` before a space (an ATX heading), and a value of only hyphens (a setext underline or thematic break).",
+  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` go beyond the spec's minimum set, which the spec permits: a block marker after up to three leading spaces, and hyphens followed only by spaces or tabs treated as a value of only hyphens.",
   "cases": [
     {
       "value": "plain text",
@@ -130,6 +130,38 @@
       "escaped": "\\- item"
     },
     {
+      "value": "## Note",
+      "escaped": "\\## Note"
+    },
+    {
+      "value": "## heading",
+      "escaped": "\\## heading"
+    },
+    {
+      "value": "###",
+      "escaped": "\\###"
+    },
+    {
+      "value": "##5",
+      "escaped": "##5"
+    },
+    {
+      "value": "##\tx",
+      "escaped": "\\##\tx"
+    },
+    {
+      "value": "--",
+      "escaped": "\\--"
+    },
+    {
+      "value": "---",
+      "escaped": "\\---"
+    },
+    {
+      "value": "--x",
+      "escaped": "--x"
+    },
+    {
       "value": "a. b",
       "escaped": "a. b"
     },
@@ -200,38 +232,18 @@
       "package": true
     },
     {
-      "value": "## heading",
-      "escaped": "\\## heading",
-      "package": true
-    },
-    {
-      "value": "###",
-      "escaped": "\\###",
-      "package": true
-    },
-    {
-      "value": "##5",
-      "escaped": "##5",
-      "package": true
-    },
-    {
       "value": "   ## x",
       "escaped": "   \\## x",
       "package": true
     },
     {
-      "value": "--",
-      "escaped": "\\--",
-      "package": true
-    },
-    {
-      "value": "---",
-      "escaped": "\\---",
-      "package": true
-    },
-    {
       "value": "--- ",
       "escaped": "\\--- ",
+      "package": true
+    },
+    {
+      "value": "-- \t",
+      "escaped": "\\-- \t",
       "package": true
     }
   ]

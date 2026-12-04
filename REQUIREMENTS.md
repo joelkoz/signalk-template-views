@@ -96,7 +96,8 @@ host's job when it renders the Markdown; the README says so.
   rule **[package]**), so `{{depth | ft}}` is `{{depth|ft}}` and
   `kind | eq : full` compares with `full`.
 - R3.3a A reference containing `,` is a comma list ("any of several"): its
-  items are split at each `,` and trimmed. Lists are for section tags only
+  items are split at each `,` and trimmed. A field name cannot contain `,`
+  (§1.8), so a list never splits a name. Lists are for section tags only
   and take no specifier (R3.6b). An empty item (`{{#a,,b}}`) is a
   reference to no field: never shown, and validation warns
   `undeclared-field` **[package]**.
@@ -202,29 +203,38 @@ Specifiers:
   each; then each of `` \ ` * _ [ ] < > | ~ & `` gets a backslash; then, at
   the start of the value:
   - a `=` (or `>`, already escaped) always gets a backslash;
-  - a `#`, `+` or `-` gets one when a space, a tab or the end of the value
+  - a `+` or `-` gets one when a space, a tab or the end of the value
     follows it;
   - the `.` or `)` after a run of digits gets one when a space, a tab or the
     end follows it.
 
-  So `- milk` and `1. milk` are escaped; `-81.1`, `2.4 m` and `#5` are not.
-  Beyond the spec's minimum, which it permits **[package]**:
+  - a leading run of `#` (`## Note`, an ATX heading) gets a backslash on
+    its first `#` when a space, a tab or the end follows the run;
+  - a value made only of hyphens (`-`, `--`, `---`, a setext underline or
+    thematic break) gets one on its first `-`.
+
+  So `- milk`, `1. milk` and `## Note` are escaped; `-81.1`, `2.4 m` and
+  `#5` are not. Beyond the spec's minimum, which it permits **[package]**:
   - "the start" is measured after the line-break replacement and after up
     to three leading spaces: CommonMark lets a block marker be indented that
     far (four spaces or a tab start an indented code block, where a
     backslash would show);
-  - a leading run of `#` followed by a space, a tab or the end (`## x`, an
-    ATX heading) gets a backslash on its first `#`;
-  - a value of only hyphens with optional trailing spaces or tabs (`--`, a
-    setext underline or thematic break) gets one on its first `-`.
+  - a value of hyphens followed only by spaces or tabs (`--- `) is treated
+    as a value of only hyphens.
 
   Nothing else is escaped.
 
 ## 4. Helpers
 
-- R4.1 `usesDescription(view | text)`: true when any variable or section
-  tag's reference, or any item of a comma list, is `@description`, from the parsed tokens (not the output). Text
-  that does not parse → false.
+- R4.1 `usesDescription(view | text)`: true when the view **prints**
+  `@description`: a variable tag (`{{@description}}`, `{{{@description}}}`,
+  `{{& @description}}`, with or without a format) whose reference is
+  `@description`, inside a section or not. A section tag that only tests
+  it (`{{#@description}}`, `{{^@description}}`, or a comma list containing
+  it) does not count. A comparison (`{{@description|eq:x}}`) prints `Yes` or
+  `No`, not the description, so it does not count either **[package]**.
+  Decided from the parsed tokens, not the output. Text that does not parse
+  → false.
 - R4.2 `summaryLine(template, resource, options)`: for each name in
   `template.summary` that is an available field with a value (as for a
   section, R3.6, so a `false` boolean is left out) and a non-empty display
