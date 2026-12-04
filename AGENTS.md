@@ -94,8 +94,10 @@ The maintainer publishes by hand, because the npm account uses 2FA:
    first. A prerelease version (`0.3.0-beta.1`) is published with
    `--tag beta` (or `alpha`, `rc`) so `latest` does not move.
 
-Agents never run `npm publish` and never push a `v*` tag. Nothing in the
-repository publishes automatically: CI (`ci.yml`) only builds and tests.
+Agents never run `npm publish` and never push a `v*` tag: publishing,
+tags and GitHub Releases are the maintainer's call. Nothing in the
+repository publishes automatically: CI (`.github/workflows/ci.yml`) only
+builds and tests.
 
 ## Local code review before ANY push
 
