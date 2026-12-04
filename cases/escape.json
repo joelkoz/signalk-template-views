@@ -1,0 +1,93 @@
+{
+  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`.",
+  "cases": [
+    {
+      "value": "plain text",
+      "escaped": "plain text"
+    },
+    {
+      "value": "a\\b`c*d_e[f]g<h>i|j~k&l",
+      "escaped": "a\\\\b\\`c\\*d\\_e\\[f\\]g\\<h\\>i\\|j\\~k\\&l"
+    },
+    {
+      "value": "# heading",
+      "escaped": "\\# heading"
+    },
+    {
+      "value": "+ item",
+      "escaped": "\\+ item"
+    },
+    {
+      "value": "- item",
+      "escaped": "\\- item"
+    },
+    {
+      "value": "= rule",
+      "escaped": "\\= rule"
+    },
+    {
+      "value": "> quote",
+      "escaped": "\\> quote"
+    },
+    {
+      "value": "1. first",
+      "escaped": "1\\. first"
+    },
+    {
+      "value": "12) twelfth",
+      "escaped": "12\\) twelfth"
+    },
+    {
+      "value": "2.5",
+      "escaped": "2\\.5"
+    },
+    {
+      "value": "100",
+      "escaped": "100"
+    },
+    {
+      "value": "#1",
+      "escaped": "\\#1"
+    },
+    {
+      "value": "-",
+      "escaped": "\\-"
+    },
+    {
+      "value": "a. b",
+      "escaped": "a. b"
+    },
+    {
+      "value": " # not first",
+      "escaped": " # not first"
+    },
+    {
+      "value": "x # y - z + w = v",
+      "escaped": "x # y - z + w = v"
+    },
+    {
+      "value": "3 + 4 = 7",
+      "escaped": "3 + 4 = 7"
+    },
+    {
+      "value": "line1\nline2",
+      "escaped": "line1 line2"
+    },
+    {
+      "value": "a\r\nb\rc",
+      "escaped": "a b c"
+    },
+    {
+      "value": "\n# after a break",
+      "escaped": " # after a break"
+    },
+    {
+      "value": "café, Ünïcode °′″",
+      "escaped": "café, Ünïcode °′″"
+    },
+    {
+      "value": "braces {x} (y) !z .w",
+      "escaped": "braces {x} (y) !z .w"
+    }
+  ]
+}

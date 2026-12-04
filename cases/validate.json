@@ -1,0 +1,2495 @@
+{
+  "description": "Validation of a template's `views` (§1.9). `valid` is whether a template provider accepts it; `errors` lists the error codes in order; `warnings` lists each warning's code and tag, once per distinct tag per view, in order. The codes are this package's; another implementation may map them to its own.",
+  "cases": [
+    {
+      "name": "A template without views is valid",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ]
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "name": "The marina template's views are valid",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{{@description}}}\n\n| | |\n|---|---|\n{{#depth}}| Depth | {{depth}} |\n{{/depth}}{{#kind}}| Kind | {{kind}} |\n{{/kind}}{{#notes}}| Notes | {{notes}} |\n{{/notes}}",
+            "format": "text/markdown"
+          },
+          "summary": {
+            "text": "{{kind}}{{#depth}} · {{depth}}{{/depth}}{{#fuel}} · fuel{{/fuel}}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "name": "views must be an object, not an array",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": []
+      },
+      "valid": false,
+      "errors": [
+        "views-not-object"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "views must be an object, not null",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": null
+      },
+      "valid": false,
+      "errors": [
+        "views-not-object"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "A view must be an object",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": "{{depth}}"
+        }
+      },
+      "valid": false,
+      "errors": [
+        "view-not-object"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "A view must have text",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {}
+        }
+      },
+      "valid": false,
+      "errors": [
+        "text-not-string"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "A view's text must be a string",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": 42
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "text-not-string"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "format text/markdown is valid",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{depth}}",
+            "format": "text/markdown"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    },
+    {
+      "name": "Any other format is rejected",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{depth}}",
+            "format": "text/html"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "unsupported-format"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "A null format is rejected",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{depth}}",
+            "format": null
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "unsupported-format"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "Partials are rejected",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{> other}}"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "partial-not-allowed"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "Delimiter changes are rejected",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{=<% %>=}}<% depth %>"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "delimiter-change-not-allowed"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "An unclosed section is invalid Mustache",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{#depth}}x"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "invalid-mustache"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "A mismatched closing tag is invalid Mustache",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{#depth}}x{{/kind}}"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "invalid-mustache"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "An unclosed tag is invalid Mustache",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{depth"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "invalid-mustache"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "Unknown view names are validated too",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "popup": {
+            "text": "{{#x}}"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "invalid-mustache"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "Errors in several views are all reported",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": 1
+          },
+          "summary": {
+            "text": "{{> p}}",
+            "format": "text/html"
+          }
+        }
+      },
+      "valid": false,
+      "errors": [
+        "text-not-string",
+        "unsupported-format",
+        "partial-not-allowed"
+      ],
+      "warnings": []
+    },
+    {
+      "name": "A tag naming an undeclared field warns",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{depth}} {{draft}}{{#draft|eq:1}}{{/draft|eq:1}}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "undeclared-field",
+          "tag": "draft"
+        },
+        {
+          "code": "undeclared-field",
+          "tag": "draft|eq:1"
+        }
+      ]
+    },
+    {
+      "name": "A tag naming a reserved field warns as undeclared",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{skIcon}}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "undeclared-field",
+          "tag": "skIcon"
+        }
+      ]
+    },
+    {
+      "name": "An unknown @ member warns",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "summary": {
+            "text": "{{@nmae}}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "unknown-member",
+          "tag": "@nmae"
+        }
+      ]
+    },
+    {
+      "name": "An unknown operator warns",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "summary": {
+            "text": "{{#depth|lt:3}}x{{/depth|lt:3}}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": [
+        {
+          "code": "unknown-operator",
+          "tag": "depth|lt:3"
+        }
+      ]
+    },
+    {
+      "name": "Colon names, eq, specifiers and @ members are all fine",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "{{seamark:harbour:category|raw}}{{#kind|eq:full}}{{@name}}{{{@description}}}{{@position}}{{@latitude}}{{@longitude}}{{@template}}{{/kind|eq:full}}{{depth|ft}}{{! comment }}"
+          }
+        }
+      },
+      "valid": true,
+      "errors": [],
+      "warnings": []
+    }
+  ]
+}

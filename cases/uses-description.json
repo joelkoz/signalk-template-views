@@ -1,0 +1,57 @@
+{
+  "description": "Whether a view places the description: true when any tag (variable or section) refers to @description. Decided from the parsed tags; a view that does not parse is false.",
+  "cases": [
+    {
+      "text": "{{{@description}}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{@description}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{& @description}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{#@description}}x{{/@description}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{^@description}}none{{/@description}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{@description|raw}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{#depth}}{{{@description}}}{{/depth}}",
+      "usesDescription": true
+    },
+    {
+      "text": "{{! @description }}",
+      "usesDescription": false
+    },
+    {
+      "text": "@description",
+      "usesDescription": false
+    },
+    {
+      "text": "{{@name}}",
+      "usesDescription": false
+    },
+    {
+      "text": "{{description}}",
+      "usesDescription": false
+    },
+    {
+      "text": "{{> @description}}",
+      "usesDescription": false
+    },
+    {
+      "text": "{{#@description}}unclosed",
+      "usesDescription": false
+    }
+  ]
+}

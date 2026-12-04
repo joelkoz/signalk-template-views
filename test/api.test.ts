@@ -1,0 +1,226 @@
+/**
+ * Behaviour of this package's API beyond the language-neutral cases: what
+ * the host formatters are asked, laziness, failure modes, and helpers.
+ */
+
+import Mustache from 'mustache'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  displayFields,
+  isReservedName,
+  isValidPropertyName,
+  parseTag,
+  renderText,
+  renderView,
+  resourceBag,
+  type NumberFormatRequest,
+  type ResourceTemplate
+} from '../src/index.js'
+import { resource, template } from './stubs.js'
+
+const marina = template('marina')
+const smith = resource('smith')
+
+describe('number formatter requests', () => {
+  it('passes the field, its schema, its category, the unit and whether to show a symbol', () => {
+    const calls: NumberFormatRequest[] = []
+    const number = (_v: number, req: NumberFormatRequest) => {
+      calls.push(req)
+      return 'x'
+    }
+    renderText('{{depth}} {{depth|value}} {{depth|ft}} {{vhf}}', marina, smith, {
+      formatters: { number }
+    })
+    const depthSchema = marina.schema!.properties!.depth
+    expect(calls).toEqual([
+      { field: 'depth', schema: depthSchema, category: 'depth', symbol: true },
+      { field: 'depth', schema: depthSchema, category: 'depth', symbol: false },
+      { field: 'depth', schema: depthSchema, category: 'depth', unit: 'ft', symbol: true },
+      { field: 'vhf', schema: marina.schema!.properties!.vhf, symbol: true }
+    ])
+  })
+
+  it('asks again for the bare display value when a unit is refused', () => {
+    const number = vi.fn((_v: number, req: NumberFormatRequest) =>
+      req.unit === undefined ? '8 ft' : null
+    )
+    const r = renderText('{{depth|parsec}}', marina, smith, { formatters: { number } })
+    expect(r).toEqual({ ok: true, markdown: '8 ft' })
+    expect(number).toHaveBeenCalledTimes(2)
+    expect(number.mock.calls[0]?.[0]).toBe(2.4384)
+  })
+
+  it('formats only the tags a view uses, once each', () => {
+    const number = vi.fn(() => 'n')
+    renderText('{{#depth}}{{depth}} {{depth}}{{/depth}}', marina, smith, {
+      formatters: { number }
+    })
+    expect(number).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('failures', () => {
+  it('reports a formatter that throws as an error, so the host falls back', () => {
+    const r = renderText('{{depth}}', marina, smith, {
+      formatters: {
+        number: () => {
+          throw new Error('boom')
+        }
+      }
+    })
+    expect(r).toEqual({ ok: false, reason: 'error', error: 'boom' })
+  })
+
+  it('tolerates a missing or malformed template and resource', () => {
+    expect(renderView(undefined, undefined, 'detail')).toEqual({ ok: false, reason: 'absent' })
+    expect(renderText('[{{x}}][{{@name}}][{{@position}}]', undefined, undefined)).toEqual({
+      ok: true,
+      markdown: '[][][]'
+    })
+    const odd = { schema: { properties: [] }, views: 'x' } as unknown as ResourceTemplate
+    expect(renderView(odd, smith, 'detail')).toEqual({ ok: false, reason: 'absent' })
+    expect(renderText('{{depth}}', odd, smith)).toEqual({ ok: true, markdown: '' })
+  })
+
+  it('reads only own properties of the bag and the views', () => {
+    const t: ResourceTemplate = {
+      resourceType: 'notes',
+      schema: { properties: { constructor: { type: 'string' }, toString: { type: 'string' } } }
+    }
+    expect(renderText('[{{constructor}}][{{toString}}]', t, { properties: {} })).toEqual({
+      ok: true,
+      markdown: '[][]'
+    })
+    expect(renderView(t, {}, 'toString')).toEqual({ ok: false, reason: 'absent' })
+  })
+})
+
+describe('isolation from global Mustache settings', () => {
+  const tags = Mustache.tags
+  const escape = Mustache.escape
+  afterEach(() => {
+    Mustache.tags = tags
+    Mustache.escape = escape
+  })
+
+  it('ignores a host that changed the global tags or escape', () => {
+    Mustache.tags = ['<%', '%>']
+    Mustache.escape = (s: string) => `!${s}!`
+    expect(renderText('{{@name}}', marina, smith)).toEqual({
+      ok: true,
+      markdown: 'Smith\\_\\&\\_Sons\\* Marina \\[north\\]'
+    })
+  })
+})
+
+describe('options.bag', () => {
+  it('overrides where the fields are read from', () => {
+    expect(renderText('{{kind}}', marina, smith, { bag: { kind: 'dock' } })).toEqual({
+      ok: true,
+      markdown: 'Dock only'
+    })
+  })
+})
+
+describe('resourceBag', () => {
+  it('uses feature.properties for waypoints, routes and regions', () => {
+    for (const resourceType of ['waypoints', 'routes', 'regions']) {
+      expect(resourceBag({ resourceType }, { feature: { properties: { a: 1 } }, properties: { b: 2 } }))
+        .toEqual({ a: 1 })
+    }
+  })
+
+  it('uses properties for notes and custom types', () => {
+    for (const resourceType of ['notes', 'my-things']) {
+      expect(resourceBag({ resourceType }, { feature: { properties: { a: 1 } }, properties: { b: 2 } }))
+        .toEqual({ b: 2 })
+    }
+  })
+
+  it('guesses from the resource when the template names no type', () => {
+    expect(resourceBag({}, { feature: { properties: { a: 1 } } })).toEqual({ a: 1 })
+    expect(resourceBag(undefined, { properties: { b: 2 } })).toEqual({ b: 2 })
+    expect(resourceBag(undefined, undefined)).toEqual({})
+  })
+})
+
+describe('displayFields', () => {
+  it('lists fields with a value, in schema order, unescaped', () => {
+    expect(displayFields(marina, smith)).toEqual([
+      { field: 'depth', title: 'Depth', value: '2.4384' },
+      { field: 'maxLoa', title: 'Max LOA', value: '0' },
+      { field: 'length', title: 'Length', value: '12' },
+      { field: 'fuel', title: 'Fuel', value: 'Yes' },
+      { field: 'vhf', title: 'VHF channel', value: '16' },
+      { field: 'kind', title: 'Kind', value: 'Full service' },
+      { field: 'fuelType', title: 'Fuel type', value: 'diesel' },
+      { field: 'updated', title: 'Updated', value: '2026-12-04T15:30:00Z' },
+      { field: 'seamark:harbour:category', title: 'Harbour category', value: 'marina' }
+    ])
+  })
+})
+
+describe('field types', () => {
+  it('reads a nullable type array as its non-null type', () => {
+    const t: ResourceTemplate = {
+      resourceType: 'notes',
+      schema: { properties: { ok: { type: ['null', 'boolean'] } } }
+    }
+    expect(renderText('{{ok}}', t, { properties: { ok: true } })).toEqual({
+      ok: true,
+      markdown: 'Yes'
+    })
+  })
+
+  it('renders a value of the wrong type for a number or boolean field as empty', () => {
+    expect(renderText('[{{depth}}][{{fuel}}]', marina, smith, {
+      bag: { depth: '2.4', fuel: 'yes' }
+    })).toEqual({ ok: true, markdown: '[][]' })
+  })
+
+  it('renders a non-finite number as empty', () => {
+    expect(renderText('[{{depth}}]', marina, smith, { bag: { depth: Number.NaN } })).toEqual({
+      ok: true,
+      markdown: '[]'
+    })
+  })
+})
+
+describe('names', () => {
+  it('applies the §1.8 property-name rule', () => {
+    for (const ok of ['a', '_a', 'seamark:harbour:category', 'marker-color', 'A1_b']) {
+      expect(isValidPropertyName(ok)).toBe(true)
+    }
+    for (const bad of ['', '1a', ':a', '-a', 'a.b', 'a|b', '@a', 'a b', 'a{b}', 'é', 42]) {
+      expect(isValidPropertyName(bad)).toBe(false)
+    }
+  })
+
+  it('applies the §1.6 reserved-name rule', () => {
+    expect(isReservedName('skIcon')).toBe(true)
+    expect(isReservedName('readOnly')).toBe(true)
+    expect(isReservedName('skipper')).toBe(false)
+    expect(isReservedName('coordinatesMeta')).toBe(false)
+    expect(isReservedName('coordinatesMeta', 'routes')).toBe(true)
+  })
+})
+
+describe('parseTag', () => {
+  it('splits at the first | and an operator at its first :', () => {
+    expect(parseTag('seamark:harbour:category|eq:a:b|c')).toEqual({
+      tag: 'seamark:harbour:category|eq:a:b|c',
+      ref: 'seamark:harbour:category',
+      isMember: false,
+      specifier: 'eq:a:b|c',
+      operator: 'eq',
+      literal: 'a:b|c'
+    })
+    expect(parseTag('@name')).toEqual({ tag: '@name', ref: '@name', isMember: true })
+    expect(parseTag('depth|ft')).toEqual({
+      tag: 'depth|ft',
+      ref: 'depth',
+      isMember: false,
+      specifier: 'ft'
+    })
+  })
+})

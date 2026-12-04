@@ -1,0 +1,99 @@
+/**
+ * Parsing view text with mustache.js, and the rules on what a view may use.
+ */
+
+import Mustache from 'mustache'
+
+/**
+ * A parsed Mustache token, as mustache.js produces it:
+ * `[type, value, start, end, children?, closeIndex?]`. Section tokens
+ * (`#`, `^`) carry their children at index 4.
+ */
+export type Token = [string, string, number, number, Token[]?, number?]
+
+export type ParseFailureCode =
+  | 'invalid-mustache'
+  | 'partial-not-allowed'
+  | 'delimiter-change-not-allowed'
+
+export type ParseResult =
+  | { ok: true; tokens: readonly Token[] }
+  | { ok: false; code: ParseFailureCode; error: string }
+
+/** The only delimiters a view uses; delimiter changes are not allowed. */
+const TAGS: [string, string] = ['{{', '}}']
+
+// A private writer, so global Mustache settings (tags, cache) used by other
+// code in the host never affect a view. Its own unbounded cache is turned
+// off: a template editor re-parses on every keystroke. A small bounded cache
+// stands in for it.
+const writer = new Mustache.Writer()
+;(writer as unknown as { templateCache: undefined }).templateCache = undefined
+
+const CACHE_LIMIT = 100
+const cache = new Map<string, ParseResult>()
+
+type Disallowed = { code: ParseFailureCode; error: string }
+
+const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
+  for (const t of tokens) {
+    if (t[0] === '>') {
+      return { code: 'partial-not-allowed', error: `partials are not allowed: {{> ${t[1]}}}` }
+    }
+    if (t[0] === '=') {
+      return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
+    }
+    const children = t[4]
+    if (children) {
+      const found = findDisallowed(children)
+      if (found) return found
+    }
+  }
+  return undefined
+}
+
+/**
+ * Parse view text. Fails when it is not valid Mustache, or when it uses a
+ * partial or a delimiter change (spec §1.7). The returned tokens are shared
+ * between callers and must not be modified.
+ */
+export const parseViewText = (text: string): ParseResult => {
+  const hit = cache.get(text)
+  if (hit) return hit
+  let result: ParseResult
+  try {
+    const tokens = writer.parse(text, TAGS) as unknown as Token[]
+    const disallowed = findDisallowed(tokens)
+    result = disallowed ? { ok: false, ...disallowed } : { ok: true, tokens }
+  } catch (e) {
+    result = {
+      ok: false,
+      code: 'invalid-mustache',
+      error: e instanceof Error ? e.message : String(e)
+    }
+  }
+  if (cache.size >= CACHE_LIMIT) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined) cache.delete(oldest)
+  }
+  cache.set(text, result)
+  return result
+}
+
+/** Every tag name the view uses, in order, with its token type. */
+export const viewTags = (
+  tokens: readonly Token[]
+): Array<{ type: string; name: string }> => {
+  const out: Array<{ type: string; name: string }> = []
+  const walk = (ts: readonly Token[]) => {
+    for (const t of ts) {
+      if (t[0] === 'name' || t[0] === '&' || t[0] === '#' || t[0] === '^') {
+        out.push({ type: t[0], name: t[1] })
+      }
+      const children = t[4]
+      if (children) walk(children)
+    }
+  }
+  walk(tokens)
+  return out
+}

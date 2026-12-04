@@ -1,0 +1,585 @@
+{
+  "description": "Render cases. Each renders `text` (or the template's view named by `view`) for the resource, with formatter stubs from `formatted` (the case's own when present, otherwise the fixtures'), and expects the Markdown in `expected`, or a failure named in `failure`.",
+  "cases": [
+    {
+      "name": "A number field shows the host's display value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth}}",
+      "expected": "8 ft"
+    },
+    {
+      "name": "Tag names may have spaces around them",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{ depth }}",
+      "expected": "8 ft"
+    },
+    {
+      "name": "A unit specifier converts to that unit",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth|m}} / {{depth|fathom}}",
+      "expected": "2\\.4 m / 1\\.3 fathom"
+    },
+    {
+      "name": "An unknown unit renders the bare display value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth|parsec}}",
+      "expected": "8 ft"
+    },
+    {
+      "name": "value is the display number without its symbol",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth|value}}",
+      "expected": "8"
+    },
+    {
+      "name": "raw is the stored value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{depth|raw}}",
+      "expected": "2\\.4384"
+    },
+    {
+      "name": "Zero is a value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#maxLoa}}LOA {{maxLoa}}{{/maxLoa}}",
+      "expected": "LOA 0 ft"
+    },
+    {
+      "name": "A boolean is Yes when true and empty when false",
+      "template": "marina",
+      "resource": "smith",
+      "text": "Fuel: {{fuel}}; Pump-out: [{{pumpOut}}]{{^pumpOut}} No{{/pumpOut}}",
+      "expected": "Fuel: Yes; Pump-out: [] No"
+    },
+    {
+      "name": "A boolean's raw value is true or false",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{fuel|raw}} {{pumpOut|raw}}",
+      "expected": "true false"
+    },
+    {
+      "name": "An enumerated value shows its title; raw shows the stored value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{kind}} ({{kind|raw}})",
+      "expected": "Full service (full)"
+    },
+    {
+      "name": "An enum without titles shows the stored value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{fuelType}}",
+      "expected": "diesel"
+    },
+    {
+      "name": "eq compares the stored value exactly and case-sensitively",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#kind|eq:full}}A{{/kind|eq:full}}{{#kind|eq:Full service}}B{{/kind|eq:Full service}}{{#kind|eq:Full}}C{{/kind|eq:Full}}",
+      "expected": "A"
+    },
+    {
+      "name": "eq compares booleans as true and false",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#fuel|eq:true}}A{{/fuel|eq:true}}{{#pumpOut|eq:false}}B{{/pumpOut|eq:false}}{{#fuel|eq:Yes}}C{{/fuel|eq:Yes}}",
+      "expected": "AB"
+    },
+    {
+      "name": "eq compares a number's string form, and a dot in the literal is literal",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#depth|eq:2.4384}}A{{/depth|eq:2.4384}}{{#vhf|eq:16}}B{{/vhf|eq:16}}{{#vhf|eq:16.0}}C{{/vhf|eq:16.0}}",
+      "expected": "AB"
+    },
+    {
+      "name": "eq on an absent field is false",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#website|eq:}}A{{/website|eq:}}{{^website|eq:x}}B{{/website|eq:x}}",
+      "expected": "B"
+    },
+    {
+      "name": "Colons in a field name need no quoting",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{seamark:harbour:category}}{{#seamark:harbour:category|eq:marina}} (harbour){{/seamark:harbour:category|eq:marina}}",
+      "expected": "marina (harbour)"
+    },
+    {
+      "name": "An unknown operator makes a section false; as a variable it renders the bare display value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#depth|lt:3}}shallow{{/depth|lt:3}}{{^depth|lt:3}}unknown{{/depth|lt:3}} {{depth|lt:3}}",
+      "expected": "unknown 8 ft"
+    },
+    {
+      "name": "eq used as a variable reads Yes or empty",
+      "template": "marina",
+      "resource": "smith",
+      "text": "[{{kind|eq:full}}][{{kind|eq:dock}}]",
+      "expected": "[Yes][]"
+    },
+    {
+      "name": "Absent, empty and null values are empty",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{^notes}}no notes{{/notes}}, {{^website}}no website{{/website}}, {{^phone}}no phone{{/phone}}, [{{website}}]",
+      "expected": "no notes, no website, no phone, []"
+    },
+    {
+      "name": "Object and array fields render empty",
+      "template": "marina",
+      "resource": "smith",
+      "text": "[{{amenities}}][{{contact}}][{{amenities|raw}}]{{^amenities}} none{{/amenities}}",
+      "expected": "[][][] none"
+    },
+    {
+      "name": "Bag members the schema does not declare are not available",
+      "template": "marina",
+      "resource": "smith",
+      "text": "[{{extra}}]{{^extra}} hidden{{/extra}}",
+      "expected": "[] hidden"
+    },
+    {
+      "name": "A reserved name is never available, even when declared",
+      "template": "marina",
+      "resource": "smith",
+      "text": "[{{skIcon}}]",
+      "expected": "[]"
+    },
+    {
+      "name": "A field named length inside its own section",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#length}}Length {{length}}{{/length}}",
+      "expected": "Length 39 ft"
+    },
+    {
+      "name": "A date-time uses the host's format; raw keeps ISO 8601",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{updated}} / {{updated|raw}}",
+      "expected": "12/4/2026, 10:30:00 AM / 2026-12-04T15:30:00Z"
+    },
+    {
+      "name": "A date-time with no host format shows the stored value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{updated}}",
+      "expected": "2026-12-04T15:30:00Z",
+      "formatted": {}
+    },
+    {
+      "name": "A number with no host format shows its plain decimal form",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{vhf}} {{depth|value}} {{maxLoa}}",
+      "expected": "16 2\\.4384 0",
+      "formatted": {}
+    },
+    {
+      "name": "A unit specifier on a non-number field renders the bare display value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{kind|ft}}",
+      "expected": "Full service"
+    },
+    {
+      "name": "@name is escaped by a double mustache",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{@name}}",
+      "expected": "Smith\\_\\&\\_Sons\\* Marina \\[north\\]"
+    },
+    {
+      "name": "A triple mustache inserts @description unchanged",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{{@description}}}",
+      "expected": "Friendly *staff*\n\nCall ahead."
+    },
+    {
+      "name": "A double mustache escapes @description and turns line breaks into spaces",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{@description}}",
+      "expected": "Friendly \\*staff\\*  Call ahead."
+    },
+    {
+      "name": "@position, @latitude and @longitude use the host's position format",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{@position}} | {{@latitude}} | {{@longitude}}",
+      "expected": "24° 42.600′ N 081° 05.400′ W | 24° 42.600′ N | 081° 05.400′ W"
+    },
+    {
+      "name": "Position members default to decimal degrees",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{@latitude}}, {{@longitude}}; {{@position}}",
+      "expected": "24\\.71, \\-81.09; 24\\.71, -81.09",
+      "formatted": {}
+    },
+    {
+      "name": "@position on a resource that is not a Point is empty",
+      "template": "speedZone",
+      "resource": "manatee",
+      "text": "[{{@position}}][{{@latitude}}]{{^@position}} no position{{/@position}}",
+      "expected": "[][] no position"
+    },
+    {
+      "name": "A note's position is a Point; its bag is properties",
+      "template": "bridge",
+      "resource": "cardSound",
+      "text": "{{clearance}}{{^opening}} · fixed{{/opening}} @ {{@position}}",
+      "expected": "65 ft · fixed @ 24° 42.600′ N 081° 05.400′ W"
+    },
+    {
+      "name": "@template is the template's name",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{@template}}",
+      "expected": "Marina"
+    },
+    {
+      "name": "eq applies to @ members' stored values",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#@template|eq:Marina}}M{{/@template|eq:Marina}}{{#@template|eq:marina}}m{{/@template|eq:marina}}",
+      "expected": "M"
+    },
+    {
+      "name": "Format specifiers on @ members render the bare value",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{@template|value}} {{@template|ft}}",
+      "expected": "Marina Marina"
+    },
+    {
+      "name": "An unknown @ member is empty",
+      "template": "marina",
+      "resource": "smith",
+      "text": "[{{@foo}}]{{#@foo}}x{{/@foo}}{{^@foo}} empty{{/@foo}}",
+      "expected": "[] empty"
+    },
+    {
+      "name": "A value that starts like a heading is escaped",
+      "template": "speedZone",
+      "resource": {
+        "name": "Z",
+        "feature": {
+          "geometry": {
+            "type": "Polygon",
+            "coordinates": []
+          },
+          "properties": {
+            "season": "# 1\nseason"
+          }
+        }
+      },
+      "text": "{{season}}",
+      "expected": "\\# 1 season"
+    },
+    {
+      "name": "Comments render nothing",
+      "template": "marina",
+      "resource": "smith",
+      "text": "a{{! a comment }}b",
+      "expected": "ab"
+    },
+    {
+      "name": "A table with one row per present field (sections inline)",
+      "template": "marina",
+      "resource": "smith",
+      "text": "| | |\n|---|---|\n{{#depth}}| Depth | {{depth}} |\n{{/depth}}{{#kind}}| Kind | {{kind}} |\n{{/kind}}{{#notes}}| Notes | {{notes}} |\n{{/notes}}",
+      "expected": "| | |\n|---|---|\n| Depth | 8 ft |\n| Kind | Full service |\n"
+    },
+    {
+      "name": "Standalone section lines are removed with their line break",
+      "template": "marina",
+      "resource": "smith",
+      "text": "| Field | Value |\n|---|---|\n{{#depth}}\n| Depth | {{depth}} |\n{{/depth}}\n{{#notes}}\n| Notes | {{notes}} |\n{{/notes}}\n\nAfter",
+      "expected": "| Field | Value |\n|---|---|\n| Depth | 8 ft |\n\nAfter"
+    },
+    {
+      "name": "The spec's region example (detail)",
+      "template": "speedZone",
+      "resource": "manatee",
+      "expected": "Limit **5 kn** (Nov 15 – Mar 31)",
+      "view": "detail"
+    },
+    {
+      "name": "The spec's region example (summary)",
+      "template": "speedZone",
+      "resource": "manatee",
+      "expected": "5 kn · enforced",
+      "view": "summary"
+    },
+    {
+      "name": "A detail view looked up by name",
+      "template": "marina",
+      "resource": "smith",
+      "expected": "Friendly *staff*\n\nCall ahead.\n\n| | |\n|---|---|\n| Depth | 8 ft |\n| Kind | Full service |\n",
+      "view": "detail"
+    },
+    {
+      "name": "A view name the template does not have is absent",
+      "template": "marina",
+      "resource": "smith",
+      "view": "popup",
+      "failure": "absent"
+    },
+    {
+      "name": "An unsupported format skips the view",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": "<b>{{depth}}</b>",
+            "format": "text/html"
+          }
+        }
+      },
+      "resource": "smith",
+      "view": "detail",
+      "failure": "unsupported-format"
+    },
+    {
+      "name": "A partial makes the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{> other}}",
+      "failure": "invalid"
+    },
+    {
+      "name": "A delimiter change makes the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{=<% %>=}}<% depth %>",
+      "failure": "invalid"
+    },
+    {
+      "name": "An unclosed section makes the view invalid",
+      "template": "marina",
+      "resource": "smith",
+      "text": "{{#depth}}x",
+      "failure": "invalid"
+    },
+    {
+      "name": "A view whose text is not a string is invalid",
+      "template": {
+        "resourceType": "waypoints",
+        "id": "custom:marina",
+        "name": "Marina",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "type": "number",
+              "title": "Depth",
+              "x-sk-category": "depth"
+            },
+            "maxLoa": {
+              "type": "number",
+              "title": "Max LOA",
+              "x-sk-category": "length"
+            },
+            "length": {
+              "type": "number",
+              "title": "Length",
+              "x-sk-category": "length"
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            },
+            "pumpOut": {
+              "type": "boolean",
+              "title": "Pump-out"
+            },
+            "vhf": {
+              "type": "integer",
+              "title": "VHF channel"
+            },
+            "kind": {
+              "type": "string",
+              "title": "Kind",
+              "oneOf": [
+                {
+                  "const": "full",
+                  "title": "Full service"
+                },
+                {
+                  "const": "dock",
+                  "title": "Dock only"
+                }
+              ]
+            },
+            "fuelType": {
+              "type": "string",
+              "title": "Fuel type",
+              "enum": [
+                "diesel",
+                "gasoline"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "title": "Notes"
+            },
+            "website": {
+              "type": "string",
+              "title": "Website"
+            },
+            "phone": {
+              "type": "string",
+              "title": "Phone"
+            },
+            "updated": {
+              "type": "string",
+              "title": "Updated",
+              "format": "date-time"
+            },
+            "amenities": {
+              "type": "array",
+              "title": "Amenities",
+              "items": {
+                "type": "string"
+              }
+            },
+            "contact": {
+              "type": "object",
+              "title": "Contact"
+            },
+            "seamark:harbour:category": {
+              "type": "string",
+              "title": "Harbour category"
+            },
+            "skIcon": {
+              "type": "string",
+              "title": "Icon (reserved; never available to views)"
+            }
+          }
+        },
+        "summary": [
+          "kind",
+          "depth",
+          "fuel"
+        ],
+        "views": {
+          "detail": {
+            "text": 42
+          }
+        }
+      },
+      "resource": "smith",
+      "view": "detail",
+      "failure": "invalid"
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "description": "Shared templates, resources and host formatter stubs that the case files refer to by name. See README.md for the stub rules.",
+  "templates": {
+    "marina": {
+      "resourceType": "waypoints",
+      "id": "custom:marina",
+      "name": "Marina",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "depth": {
+            "type": "number",
+            "title": "Depth",
+            "x-sk-category": "depth"
+          },
+          "maxLoa": {
+            "type": "number",
+            "title": "Max LOA",
+            "x-sk-category": "length"
+          },
+          "length": {
+            "type": "number",
+            "title": "Length",
+            "x-sk-category": "length"
+          },
+          "fuel": {
+            "type": "boolean",
+            "title": "Fuel"
+          },
+          "pumpOut": {
+            "type": "boolean",
+            "title": "Pump-out"
+          },
+          "vhf": {
+            "type": "integer",
+            "title": "VHF channel"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "oneOf": [
+              {
+                "const": "full",
+                "title": "Full service"
+              },
+              {
+                "const": "dock",
+                "title": "Dock only"
+              }
+            ]
+          },
+          "fuelType": {
+            "type": "string",
+            "title": "Fuel type",
+            "enum": [
+              "diesel",
+              "gasoline"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "website": {
+            "type": "string",
+            "title": "Website"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "updated": {
+            "type": "string",
+            "title": "Updated",
+            "format": "date-time"
+          },
+          "amenities": {
+            "type": "array",
+            "title": "Amenities",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contact": {
+            "type": "object",
+            "title": "Contact"
+          },
+          "seamark:harbour:category": {
+            "type": "string",
+            "title": "Harbour category"
+          },
+          "skIcon": {
+            "type": "string",
+            "title": "Icon (reserved; never available to views)"
+          }
+        }
+      },
+      "summary": [
+        "kind",
+        "depth",
+        "fuel"
+      ],
+      "views": {
+        "detail": {
+          "text": "{{{@description}}}\n\n| | |\n|---|---|\n{{#depth}}| Depth | {{depth}} |\n{{/depth}}{{#kind}}| Kind | {{kind}} |\n{{/kind}}{{#notes}}| Notes | {{notes}} |\n{{/notes}}",
+          "format": "text/markdown"
+        },
+        "summary": {
+          "text": "{{kind}}{{#depth}} · {{depth}}{{/depth}}{{#fuel}} · fuel{{/fuel}}"
+        }
+      }
+    },
+    "speedZone": {
+      "resourceType": "regions",
+      "id": "custom:speed-zone",
+      "name": "Speed zone",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "speedLimit": {
+            "type": "number",
+            "title": "Speed limit",
+            "x-sk-category": "speed"
+          },
+          "season": {
+            "type": "string",
+            "title": "Season"
+          },
+          "enforced": {
+            "type": "boolean",
+            "title": "Enforced"
+          }
+        }
+      },
+      "summary": [
+        "speedLimit",
+        "season"
+      ],
+      "views": {
+        "detail": {
+          "text": "{{#speedLimit}}Limit **{{speedLimit}}**{{/speedLimit}}{{#season}} ({{season}}){{/season}}"
+        },
+        "summary": {
+          "text": "{{speedLimit}}{{#enforced}} · enforced{{/enforced}}"
+        }
+      }
+    },
+    "bridge": {
+      "resourceType": "notes",
+      "id": "custom:bridge",
+      "name": "Bridge",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "clearance": {
+            "type": "number",
+            "title": "Clearance",
+            "x-sk-category": "length"
+          },
+          "opening": {
+            "type": "boolean",
+            "title": "Opening"
+          }
+        }
+      },
+      "summary": [
+        "clearance",
+        "opening"
+      ]
+    }
+  },
+  "resources": {
+    "smith": {
+      "name": "Smith_&_Sons* Marina [north]",
+      "description": "Friendly *staff*\n\nCall ahead.",
+      "type": "custom:marina",
+      "feature": {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -81.09,
+            24.71
+          ]
+        },
+        "properties": {
+          "depth": 2.4384,
+          "maxLoa": 0,
+          "length": 12,
+          "fuel": true,
+          "pumpOut": false,
+          "vhf": 16,
+          "kind": "full",
+          "fuelType": "diesel",
+          "notes": "",
+          "phone": null,
+          "updated": "2026-12-04T15:30:00Z",
+          "amenities": [
+            "wifi"
+          ],
+          "contact": {
+            "phone": "555-0100"
+          },
+          "seamark:harbour:category": "marina",
+          "skIcon": "marina",
+          "extra": "not declared"
+        }
+      }
+    },
+    "manatee": {
+      "name": "Boot Key manatee zone",
+      "description": "free text stays free text",
+      "type": "custom:speed-zone",
+      "feature": {
+        "type": "Feature",
+        "geometry": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                -81.1,
+                24.7
+              ],
+              [
+                -81.0,
+                24.7
+              ],
+              [
+                -81.0,
+                24.8
+              ],
+              [
+                -81.1,
+                24.7
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "speedLimit": 2.57,
+          "season": "Nov 15 – Mar 31",
+          "enforced": true
+        }
+      }
+    },
+    "cardSound": {
+      "name": "Card Sound Bridge",
+      "type": "custom:bridge",
+      "position": {
+        "latitude": 25.29,
+        "longitude": -80.37
+      },
+      "properties": {
+        "clearance": 19.8,
+        "opening": false
+      }
+    }
+  },
+  "formatted": {
+    "numbers": {
+      "depth": "8 ft",
+      "depth|value": "8",
+      "depth|m": "2.4 m",
+      "depth|fathom": "1.3 fathom",
+      "maxLoa": "0 ft",
+      "length": "39 ft",
+      "vhf": "16",
+      "speedLimit": "5 kn",
+      "clearance": "65 ft"
+    },
+    "dateTimes": {
+      "2026-12-04T15:30:00Z": "12/4/2026, 10:30:00 AM"
+    },
+    "position": {
+      "position": "24° 42.600′ N 081° 05.400′ W",
+      "latitude": "24° 42.600′ N",
+      "longitude": "081° 05.400′ W"
+    }
+  }
+}
