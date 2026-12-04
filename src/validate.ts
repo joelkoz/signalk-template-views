@@ -14,6 +14,7 @@ export type ViewErrorCode =
   | 'text-not-string'
   | 'unsupported-format'
   | 'invalid-mustache'
+  | 'nesting-too-deep'
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
 

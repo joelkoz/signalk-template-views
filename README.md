@@ -58,7 +58,8 @@ a summary may be reduced to plain text and truncated.
 **Security.** Treat the output as untrusted. A view's text comes from whoever
 published the template, and `{{{x}}}` inserts values unchanged, so the
 Markdown can contain raw HTML and links with any URL scheme. Only `{{x}}`
-values are escaped. Render it with raw HTML disabled or sanitized, and filter
+values are escaped, and even an escaped value can supply a link's URL
+(`[site]({{website}})`). Render it with raw HTML disabled or sanitized, and filter
 link and image URLs (for example, drop `javascript:`), as you would for any
 user-supplied Markdown.
 
@@ -81,6 +82,9 @@ const formatters = {
 
 Without them, numbers show as plain decimals with no unit, date-times as
 stored, and positions in decimal degrees.
+
+A view may nest sections at most 64 deep (`MAX_SECTION_DEPTH`); deeper text
+is invalid.
 
 ## Validate views (template providers and editors)
 

@@ -12,6 +12,7 @@ import {
   parseTag,
   renderSummary,
   renderText,
+  summaryLine,
   renderView,
   usesDescription,
   validateViewText,
@@ -103,15 +104,43 @@ describe('failures', () => {
     })
   })
 
+  it('accepts null options, and survives a formatter getter that throws in the fallbacks', () => {
+    expect(renderSummary(marina, smith, null as unknown as undefined).source).toBe('view')
+    expect(displayFields(marina, smith, null as unknown as undefined).length).toBeGreaterThan(0)
+    const formatters = Object.defineProperty({}, 'number', {
+      get() {
+        throw new Error('getter')
+      }
+    })
+    expect(summaryLine(marina, smith, { formatters })).toBe('Full service · 2\\.4384 · Fuel')
+    expect(renderText('{{depth}}', marina, smith, { formatters })).toMatchObject({
+      ok: false,
+      reason: 'error'
+    })
+  })
+
+  it('calls a formatter that is a class-instance method with its instance', () => {
+    class Units {
+      suffix = ' u'
+      number(value: number) {
+        return `${value}${this.suffix}`
+      }
+    }
+    expect(renderText('{{vhf}}', marina, smith, { formatters: new Units() })).toEqual({
+      ok: true,
+      markdown: '16 u'
+    })
+  })
+
   it('rejects text that is not a string in validateViewText', () => {
     expect(validateViewText(42).errors.map((e) => e.code)).toEqual(['text-not-string'])
   })
 
-  it('gives the same verdict on very deep nesting from any stack depth', () => {
+  it('rejects very deep nesting without overflowing the stack', () => {
     const text = '{{#a}}'.repeat(8000) + '{{/a}}'.repeat(8000)
     expect(usesDescription(text)).toBe(false)
     expect(validateViews({ views: { d: { text } } }).errors.map((e) => e.code)).toEqual([
-      'invalid-mustache'
+      'nesting-too-deep'
     ])
     expect(renderText(text, marina, smith)).toMatchObject({ ok: false, reason: 'invalid' })
   })
@@ -133,17 +162,30 @@ describe('failures', () => {
       proto.views = { detail: { text: 'POLLUTED' } }
       proto.name = 'POLLUTED'
       proto.summary = ['x']
+      proto.bag = { x: 'POLLUTED' }
+      proto.number = () => 'POLLUTED'
+      proto.title = 'POLLUTED'
       expect(renderView({}, {}, 'detail')).toEqual({ ok: false, reason: 'absent' })
       expect(renderText('[{{@name}}][{{@template}}]', {}, {})).toEqual({ ok: true, markdown: '[][]' })
       expect(validateViews({}).valid).toBe(true)
+      const t: ResourceTemplate = {
+        resourceType: 'notes',
+        schema: { properties: { x: { type: 'string' }, n: { type: 'number' }, b: { type: 'boolean' } } },
+        summary: ['b']
+      }
+      const r = { properties: { x: 'real', n: 3, b: true } }
+      expect(renderText('{{x}} {{n}}', t, r, { formatters: {} })).toEqual({
+        ok: true,
+        markdown: 'real 3'
+      })
+      expect(renderSummary({ ...t, summary: undefined }, r)).toEqual({ markdown: '', source: 'fields' })
+      expect(summaryLine(t, r)).toBe('b')
     } finally {
-      delete proto.views
-      delete proto.name
-      delete proto.summary
+      for (const k of ['views', 'name', 'summary', 'bag', 'number', 'title']) delete proto[k]
     }
   })
 
-    it('reads only own properties of the bag and the views', () => {
+  it('reads only own properties of the bag and the views', () => {
     const t: ResourceTemplate = {
       resourceType: 'notes',
       schema: { properties: { constructor: { type: 'string' }, toString: { type: 'string' } } }

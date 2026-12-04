@@ -144,7 +144,7 @@ export interface ViewContext {
 export const createContext = (
   template: ResourceTemplate | undefined,
   resource: Resource | undefined,
-  options: RenderOptions = {},
+  options: RenderOptions | undefined = {},
   /**
    * When true, a formatter that throws is treated as giving no answer, so
    * the value falls back to its default form. The fallback helpers use it;
@@ -152,19 +152,27 @@ export const createContext = (
    */
   lenient = false
 ): ViewContext => {
-  const formatters: Formatters = isPlainObject(options.formatters) ? options.formatters : {}
+  const formatters = own(options, 'formatters')
+  const optionBag = own(options, 'bag')
   const fields = declaredFields(template)
-  const bag = isPlainObject(options.bag) ? options.bag : resourceBag(template, resource)
+  const bag = isPlainObject(optionBag) ? optionBag : resourceBag(template, resource)
 
-  /** Call a host formatter; anything but a string is no answer. */
-  const ask = <A extends unknown[]>(
-    f: ((...args: A) => unknown) | undefined,
-    ...args: A
-  ): string | undefined => {
-    if (typeof f !== 'function') return undefined
+  /**
+   * Call a host formatter; anything but a string is no answer. A formatter
+   * may be an own member or a method of a class instance, but never one
+   * inherited from Object.prototype.
+   */
+  const ask = (name: keyof Formatters, ...args: unknown[]): string | undefined => {
     let out: unknown
     try {
-      out = f(...args)
+      if (typeof formatters !== 'object' || formatters === null) return undefined
+      const host = formatters as Record<string, unknown>
+      const f = host[name]
+      if (typeof f !== 'function') return undefined
+      if (!Object.hasOwn(host, name) && (Object.prototype as Record<string, unknown>)[name] === f) {
+        return undefined
+      }
+      out = f.apply(host, args)
     } catch (e) {
       if (lenient) return undefined
       throw e
@@ -179,12 +187,11 @@ export const createContext = (
     unit: string | undefined,
     symbol: boolean
   ): string => {
-    const f = formatters.number
     const category = ownString(schema, 'x-sk-category')
     const base = { field, schema, ...(category !== undefined ? { category } : {}) }
-    let out = ask(f, value, unit !== undefined ? { ...base, unit, symbol } : { ...base, symbol })
+    let out = ask('number', value, unit !== undefined ? { ...base, unit, symbol } : { ...base, symbol })
     // An unknown unit renders the bare display value.
-    if (out === undefined && unit !== undefined) out = ask(f, value, { ...base, symbol: true })
+    if (out === undefined && unit !== undefined) out = ask('number', value, { ...base, symbol: true })
     return out ?? plainNumber(value)
   }
 
@@ -210,7 +217,7 @@ export const createContext = (
         : ''
     }
     if (own(schema, 'format') === 'date-time' && typeof value === 'string') {
-      return ask(formatters.dateTime, value, { field, schema }) ?? value
+      return ask('dateTime', value, { field, schema }) ?? value
     }
     return String(value)
   }
@@ -223,7 +230,7 @@ export const createContext = (
   const positionText = (part: 'position' | 'latitude' | 'longitude'): string => {
     const pos = pointPosition(resource)
     if (!pos) return ''
-    const out = ask(formatters.position, pos, part)
+    const out = ask('position', pos, part)
     if (out !== undefined) return out
     if (part === 'latitude') return plainNumber(pos.latitude)
     if (part === 'longitude') return plainNumber(pos.longitude)

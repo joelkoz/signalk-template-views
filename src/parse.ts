@@ -13,6 +13,7 @@ export type Token = [string, string, number, number, Token[]?, number?]
 
 export type ParseFailureCode =
   | 'invalid-mustache'
+  | 'nesting-too-deep'
   | 'partial-not-allowed'
   | 'delimiter-change-not-allowed'
 
@@ -45,26 +46,36 @@ export const MAX_SECTION_DEPTH = 64
 /** Texts longer than this are parsed every time rather than cached. */
 const CACHE_MAX_TEXT = 16384
 
+/**
+ * The first violation in document order, or undefined. Iterative, so a
+ * deeply nested text cannot overflow the stack here.
+ */
 const findDisallowed = (tokens: readonly Token[]): Disallowed | undefined => {
-  // Iterative, so a deeply nested text cannot overflow the stack here.
-  const stack: Array<{ tokens: readonly Token[]; depth: number }> = [{ tokens, depth: 0 }]
+  const stack: Array<{ tokens: readonly Token[]; index: number }> = [{ tokens, index: 0 }]
   while (stack.length > 0) {
-    const { tokens: ts, depth } = stack.pop()!
-    if (depth > MAX_SECTION_DEPTH) {
-      return {
-        code: 'invalid-mustache',
-        error: `sections are nested more than ${MAX_SECTION_DEPTH} deep`
-      }
+    const frame = stack[stack.length - 1]!
+    const t = frame.tokens[frame.index]
+    if (t === undefined) {
+      stack.pop()
+      continue
     }
-    for (const t of ts) {
-      if (t[0] === '>') {
-        return { code: 'partial-not-allowed', error: `partials are not allowed: {{> ${t[1]}}}` }
+    frame.index++
+    if (t[0] === '>') {
+      return { code: 'partial-not-allowed', error: `partials are not allowed: {{> ${t[1]}}}` }
+    }
+    if (t[0] === '=') {
+      return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
+    }
+    const children = t[4]
+    if (children) {
+      // The stack holds the top level plus one frame per open section.
+      if (stack.length > MAX_SECTION_DEPTH) {
+        return {
+          code: 'nesting-too-deep',
+          error: `sections are nested more than ${MAX_SECTION_DEPTH} deep`
+        }
       }
-      if (t[0] === '=') {
-        return { code: 'delimiter-change-not-allowed', error: 'delimiter changes are not allowed' }
-      }
-      const children = t[4]
-      if (children) stack.push({ tokens: children, depth: depth + 1 })
+      stack.push({ tokens: children, index: 0 })
     }
   }
   return undefined

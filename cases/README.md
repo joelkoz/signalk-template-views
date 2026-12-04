@@ -39,7 +39,9 @@ Two whole areas need care:
 - **The summary fallback.** The specification says a client falls back to
   the `summary` field list; the line's format (` · ` separator, a true
   boolean shown as its title) is this package's, so the `fields` cases in
-  `summary.json` are marked `package`.
+  `summary.json` are marked `package`. Their `source` is still normative:
+  when the fallback is used is the specification's rule, so an
+  implementation with its own line format should still check `source`.
 
 ## Fixtures and references
 
@@ -97,7 +99,10 @@ On any failure a client uses its fallback (§1.7).
 fixture template is not otherwise a valid template: it declares a reserved
 name on purpose). `errors` lists
 the error codes in the order found; `warnings` lists each warning's `code` and
-`tag`, once per distinct tag in each view, in order. The codes are this
+`tag`, once per distinct tag in each view, in tag order; for one tag,
+`whitespace-around-separator` comes first, then `unknown-member` or
+`undeclared-field`, then `unknown-operator`. When a text has more than one
+parse error, the first in the text is reported. The codes are this
 package's names:
 
 | Code | Kind | Meaning |
@@ -107,6 +112,7 @@ package's names:
 | `text-not-string` | error | a view has no string `text` |
 | `unsupported-format` | error | a view's `format` is present and not `text/markdown` |
 | `invalid-mustache` | error | `text` does not parse as Mustache |
+| `nesting-too-deep` | error | sections nest more than 64 deep (this package's limit) |
 | `partial-not-allowed` | error | `text` uses a partial |
 | `delimiter-change-not-allowed` | error | `text` changes the delimiters |
 | `undeclared-field` | warning | a tag names a field the schema does not declare |

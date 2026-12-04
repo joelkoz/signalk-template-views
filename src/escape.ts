@@ -3,8 +3,11 @@
  */
 
 const ALWAYS = /[\\`*_[\]<>|~&]/g
-const LEADING = /^([ \t]*)([#+\-=])/
-const LEADING_ORDINAL = /^([ \t]*\d+)([.)])/
+// Up to three leading spaces: CommonMark's indentation for a block marker.
+// Four or more (or a tab) make an indented code block, where a backslash
+// would show literally.
+const LEADING = /^( {0,3})([#+\-=])/
+const LEADING_ORDINAL = /^( {0,3}\d+)([.)])/
 
 /**
  * Escape a value for insertion into GitHub-Flavored Markdown. The spec's
@@ -16,8 +19,8 @@ const LEADING_ORDINAL = /^([ \t]*\d+)([.)])/
  *   `)` after a run of digits that starts it.
  *
  * "Starts the value" is measured after the line breaks are replaced and
- * after any leading spaces and tabs, since CommonMark lets a block marker
- * be indented. That goes beyond the spec's minimum, which it permits.
+ * after up to three leading spaces, since CommonMark lets a block marker be
+ * indented that far. That goes beyond the spec's minimum, which it permits.
  */
 export const escapeMarkdown = (value: string): string => {
   const oneLine = value.replace(/\r\n|\r|\n/g, ' ')

@@ -37,24 +37,31 @@ host's job when it renders the Markdown; the README says so.
 - R2.3 Never reads or changes global Mustache state (`Mustache.tags`,
   `Mustache.escape`, the global template cache). Parsing uses a private
   `Mustache.Writer` with fixed `{{ }}` delimiters and its own cache, bounded
-  to 100 entries; texts over 16 KB are not cached.
-- R2.3a **[package]** Sections nested more than 64 deep make a text invalid
-  (`invalid-mustache`). Every walk over the tokens is then bounded, so the
-  verdict on a text never depends on the caller's stack depth.
+  to 100 entries; texts longer than 16384 characters (UTF-16 code units)
+  are not cached.
+- R2.3a **[package]** Sections nested more than 64 deep
+  (`MAX_SECTION_DEPTH`) make a text invalid (`nesting-too-deep`; a render
+  fails with `invalid`). Every walk over the tokens is then bounded, so the
+  verdict on a text never depends on the caller's stack depth. Violations
+  are reported in document order: the first in the text wins.
 - R2.4 Rendering walks the parsed tokens itself; it does not call
   `Mustache.render`. Stock rendering would split names on `.` (breaking
   `eq:2.5`) and push a section's string value onto the context stack (so
   `{{#length}}{{length}}{{/length}}` would read the string's `length`).
   Sections never push a context: a name resolves the same inside a section as
   outside it. Whitespace handling (standalone tags) is mustache.js's parser's.
-- R2.5 Never throws on malformed input. Templates, resources, views and bags
-  of any shape are tolerated. Every member of a template, view, schema,
-  resource and bag is read as an own property, never through the prototype.
+- R2.5 Never throws on malformed input. Templates, resources, views, bags
+  and options of any shape (including `null`) are tolerated. Every member of
+  a template, view, schema, resource, bag and options is read as an own
+  property, never through the prototype. A formatter may be an own member
+  or a class-instance method, but never one inherited from
+  `Object.prototype`.
 - R2.6 **[package]** A host formatter result that is not a string is treated
   as no answer (the default form is used). In `renderView`/`renderText`, a
   formatter that throws fails the render with `error`; in the fallback
   helpers (`summaryLine`, `renderSummary`'s fallback, `displayFields`) it is
-  treated as no answer, so a fallback never fails.
+  treated as no answer, as is a formatter whose property read throws, so a
+  fallback never fails.
 
 ## 3. Rendering (§1.7)
 
@@ -143,6 +150,8 @@ Specifiers:
   `latitude`/`longitude` (notes) **[package]**. Otherwise position members are
   `""`.
 - Non-operator specifiers on members are ignored (bare value) **[package]**.
+- A member whose value is not a string (`name: 5`) displays `""` and never
+  matches `eq` **[package]**.
 - An unknown member is `""` and its sections are false.
 
 ### 3.5 Sections and escaping
@@ -160,9 +169,10 @@ Specifiers:
   each; then each of `` \ ` * _ [ ] < > | ~ & `` gets a backslash; then a
   leading `#`, `+`, `-`, `=` (or `>`, already escaped) gets a backslash, else
   the `.` or `)` after a leading run of digits gets one. "Leading" is
-  measured after the line-break replacement and after any leading spaces
-  and tabs **[package]**: CommonMark lets a block marker be indented up to
-  three spaces, and the spec permits escaping beyond its minimum. Nothing
+  measured after the line-break replacement and after up to three leading
+  spaces **[package]**: CommonMark lets a block marker be indented that far
+  (four spaces or a tab start an indented code block, where a backslash
+  would show), and the spec permits escaping beyond its minimum. Nothing
   else is escaped.
 
 ## 4. Helpers
@@ -193,14 +203,17 @@ Errors, in this order per view (views in key order):
 - `unsupported-format` (`format` own key present and not `text/markdown`,
   including `null`);
 - `text-not-string` (that view stops);
-- `invalid-mustache`, `partial-not-allowed`, `delimiter-change-not-allowed`.
+- `invalid-mustache`, `nesting-too-deep` **[package]**,
+  `partial-not-allowed`, `delimiter-change-not-allowed` (one of them: the
+  first found).
 
 Warnings, once per distinct tag per view, in tag order:
 
-- `undeclared-field` (required by §1.9): a field reference that is not an
-  available field (R3.5);
+Per tag, in this order:
+
 - `whitespace-around-separator` **[package]**: space before or after `|`;
-- `unknown-member` **[package]**;
+- `unknown-member` **[package]**, or `undeclared-field` (required by §1.9):
+  a field reference that is not an available field (R3.5);
 - `unknown-operator` **[package]**.
 
 Unknown view names are validated like `detail` and `summary`.

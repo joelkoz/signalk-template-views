@@ -454,6 +454,26 @@
       "expected": "Marina Marina"
     },
     {
+      "name": "A member whose value is not a string is empty and never matches eq",
+      "template": "marina",
+      "resource": {
+        "name": 5,
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {}
+        }
+      },
+      "text": "[{{@name}}]{{#@name|eq:5}}x{{/@name|eq:5}}",
+      "expected": "[]",
+      "package": true
+    },
+    {
       "name": "An unknown @ member is empty",
       "template": "marina",
       "resource": "smith",
@@ -484,6 +504,69 @@
       "resource": "smith",
       "text": "a{{! a comment }}b",
       "expected": "ab"
+    },
+    {
+      "name": "A LF in a value inside a table row becomes a space",
+      "template": "marina",
+      "resource": {
+        "name": "A",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {
+            "notes": "84959 Overseas Highway\nPO Box 222"
+          }
+        }
+      },
+      "text": "| Address | {{notes}} |\n",
+      "expected": "| Address | 84959 Overseas Highway PO Box 222 |\n"
+    },
+    {
+      "name": "A bare CR in a value inside a table row becomes a space",
+      "template": "marina",
+      "resource": {
+        "name": "A",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {
+            "notes": "84959 Overseas Highway\rPO Box 222"
+          }
+        }
+      },
+      "text": "| Address | {{notes}} |\n",
+      "expected": "| Address | 84959 Overseas Highway PO Box 222 |\n"
+    },
+    {
+      "name": "A CRLF in a value inside a table row becomes one space",
+      "template": "marina",
+      "resource": {
+        "name": "A",
+        "feature": {
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              0,
+              0
+            ]
+          },
+          "properties": {
+            "notes": "84959 Overseas Highway\r\nPO Box 222"
+          }
+        }
+      },
+      "text": "| Address | {{notes}} |\n",
+      "expected": "| Address | 84959 Overseas Highway PO Box 222 |\n"
     },
     {
       "name": "A table with one row per present field (sections inline)",

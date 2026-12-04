@@ -1,5 +1,5 @@
 {
-  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` escape a block marker after leading spaces or tabs, beyond the spec's minimum set (which the spec permits).",
+  "description": "Markdown escaping of a {{x}} value: `value` escapes to `escaped`. Cases marked `package` escape a block marker after leading spaces or tabs, after up to three leading spaces, beyond the spec's minimum set (which the spec permits).",
   "cases": [
     {
       "value": "plain text",
@@ -82,13 +82,20 @@
       "escaped": "braces {x} (y) !z .w"
     },
     {
-      "value": " # indented",
-      "escaped": " \\# indented",
-      "package": true
+      "value": "   > quote",
+      "escaped": "   \\> quote"
     },
     {
       "value": "\t- tabbed",
-      "escaped": "\t\\- tabbed",
+      "escaped": "\t- tabbed"
+    },
+    {
+      "value": "    - code",
+      "escaped": "    - code"
+    },
+    {
+      "value": " # indented",
+      "escaped": " \\# indented",
       "package": true
     },
     {
@@ -102,8 +109,8 @@
       "package": true
     },
     {
-      "value": "   > quote",
-      "escaped": "   \\> quote",
+      "value": "   + item",
+      "escaped": "   \\+ item",
       "package": true
     }
   ]
