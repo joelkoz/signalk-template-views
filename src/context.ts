@@ -117,7 +117,11 @@ const storedString = (v: unknown): string | undefined => {
   return undefined
 }
 
-/** The display title of an enumerated value, from `oneOf`/`anyOf` `{ const, title }`. */
+/**
+ * The display title of an enumerated value, from the first `oneOf`/`anyOf`
+ * `{ const, title }` entry matching it; undefined when that title is absent,
+ * not a string, empty or only whitespace (R4.6).
+ */
 const enumTitle = (schema: FieldSchema, value: unknown): string | undefined => {
   const oneOf = own(schema, 'oneOf')
   const anyOf = own(schema, 'anyOf')
@@ -125,7 +129,8 @@ const enumTitle = (schema: FieldSchema, value: unknown): string | undefined => {
   if (!choices) return undefined
   for (const c of choices) {
     if (isPlainObject(c) && Object.hasOwn(c, 'const') && c.const === value) {
-      return ownString(c, 'title')
+      const title = ownString(c, 'title')
+      return title !== undefined && title.trim() !== '' ? title : undefined
     }
   }
   return undefined

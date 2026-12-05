@@ -7,6 +7,11 @@
   changes `displayFields`' `title` and the fallback `summaryLine`, which
   left an empty entry between ` · ` separators for a true yes/no field with
   such a title.
+- **Behaviour change:** a `oneOf`/`anyOf` choice whose `title` is empty or
+  only whitespace shows its value as stored (a number through the host's
+  formatter), as when it has no `title`. Before, `{{field}}` printed the
+  empty title and `displayFields` and the fallback `summaryLine` dropped
+  the field, while `{{#field}}` still showed its section.
 
 ## 0.2.0
 

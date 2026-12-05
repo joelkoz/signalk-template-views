@@ -400,6 +400,80 @@
       "package": true
     },
     {
+      "name": "A choice whose title is empty or only whitespace shows the value as stored or formatted, and its section agrees",
+      "template": {
+        "resourceType": "notes",
+        "name": "T",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "k1": {
+              "type": "string",
+              "title": "K1",
+              "oneOf": [
+                {
+                  "const": "a",
+                  "title": ""
+                },
+                {
+                  "const": "c",
+                  "title": "C"
+                }
+              ]
+            },
+            "k2": {
+              "type": "string",
+              "title": "K2",
+              "oneOf": [
+                {
+                  "const": "b",
+                  "title": " \t "
+                }
+              ]
+            },
+            "level": {
+              "type": "integer",
+              "title": "Level",
+              "oneOf": [
+                {
+                  "const": 3,
+                  "title": ""
+                }
+              ]
+            },
+            "odd": {
+              "type": "integer",
+              "title": "Odd",
+              "oneOf": [
+                {
+                  "const": "x",
+                  "title": ""
+                }
+              ]
+            }
+          }
+        }
+      },
+      "resource": {
+        "name": "R",
+        "properties": {
+          "k1": "a",
+          "k2": "b",
+          "level": 3,
+          "odd": "x"
+        }
+      },
+      "formatted": {
+        "numbers": {
+          "level": "3 m",
+          "level|value": "3"
+        }
+      },
+      "text": "{{k1}}|{{k2}}|{{level}}|{{level|value}}|{{level|raw}}|[{{odd}}]{{#k1}} k1{{/k1}}{{#k2}} k2{{/k2}}{{#level}} level{{/level}}{{^odd}} no-odd{{/odd}}",
+      "expected": "a|b|3 m|3|3|[] k1 k2 level no-odd",
+      "package": true
+    },
+    {
       "name": "A format in a section tag makes the view invalid",
       "template": "marina",
       "resource": "smith",

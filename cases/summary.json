@@ -617,6 +617,86 @@
       "package": true
     },
     {
+      "name": "The field list shows a choice whose title is empty or only whitespace as its value",
+      "template": {
+        "resourceType": "notes",
+        "id": "custom:levels",
+        "name": "Levels",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "k1": {
+              "type": "string",
+              "title": "K1",
+              "oneOf": [
+                {
+                  "const": "a",
+                  "title": ""
+                },
+                {
+                  "const": "c",
+                  "title": "C"
+                }
+              ]
+            },
+            "k2": {
+              "type": "string",
+              "title": "K2",
+              "oneOf": [
+                {
+                  "const": "b",
+                  "title": " \t "
+                }
+              ]
+            },
+            "level": {
+              "type": "integer",
+              "title": "Level",
+              "oneOf": [
+                {
+                  "const": 3,
+                  "title": ""
+                }
+              ]
+            },
+            "odd": {
+              "type": "integer",
+              "title": "Odd",
+              "oneOf": [
+                {
+                  "const": "x",
+                  "title": ""
+                }
+              ]
+            }
+          }
+        },
+        "summary": [
+          "k1",
+          "k2",
+          "level",
+          "odd"
+        ]
+      },
+      "resource": {
+        "name": "R",
+        "properties": {
+          "k1": "a",
+          "k2": "b",
+          "level": 3,
+          "odd": "x"
+        }
+      },
+      "formatted": {
+        "numbers": {
+          "level": "3 m"
+        }
+      },
+      "expected": "a · b · 3 m",
+      "source": "fields",
+      "package": true
+    },
+    {
       "name": "No summary list and no view gives an empty line",
       "template": {
         "resourceType": "waypoints",

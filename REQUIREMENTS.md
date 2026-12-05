@@ -127,7 +127,8 @@ Bare display value (`{{f}}`), in order:
 4. an enumerated value with a title → the title. Titles come from
    `oneOf`/`anyOf` entries `{ "const": v, "title": t }` **[package]** (the
    proposal says "an `enum` value as its title" without naming the keyword;
-   plain `enum` has no titles, so its values show as stored);
+   plain `enum` has no titles, so its values show as stored). An empty or
+   whitespace-only choice title counts as no title (R4.6);
 5. `number` / `integer`: a finite number → the host's `number` formatter
    (`{ field, schema, category?, symbol: true }`), else `""` (wrong type,
    NaN, Infinity) **[package]**;
@@ -251,6 +252,15 @@ Specifiers:
   trim may differ on non-ASCII whitespace). A title is otherwise used as
   written, not trimmed. The proposal does not say what an empty `title`
   means; an empty label would say nothing, so the name is shown.
+- R4.6 **[package]** A choice's title (the `title` of the `oneOf`/`anyOf`
+  entry whose `const` matches the stored value, §3.3 step 4) counts as
+  absent when it is not a string, empty or only whitespace (as in R4.5).
+  The value then shows as any value of its field type does: the stored
+  value, a number through the `number` formatter, and so on. Only the first
+  matching entry is read. A title is otherwise used as written. The
+  proposal shows a choice "as its title when the schema gives one,
+  otherwise as stored" and does not say what an empty title means; an
+  empty title would print nothing while the field's section still showed.
 
 ## 5. Validation (§1.9)
 

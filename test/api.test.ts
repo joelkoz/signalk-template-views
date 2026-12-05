@@ -282,6 +282,26 @@ describe('displayFields', () => {
       { field: 'd', title: ' Dock ', value: 'w' }
     ])
   })
+
+  it('lists a choice whose title is empty, only whitespace or not a string by its stored value', () => {
+    const t: ResourceTemplate = {
+      resourceType: 'notes',
+      schema: {
+        properties: {
+          a: { type: 'string', title: 'A', oneOf: [{ const: 'x', title: '' }] },
+          b: { type: 'string', title: 'B', anyOf: [{ const: 'y', title: ' \t\n' }] },
+          c: { type: 'integer', title: 'C', oneOf: [{ const: 2, title: 7 as unknown as string }] },
+          d: { type: 'string', title: 'D', oneOf: [{ const: 'w', title: ' Dock ' }] }
+        }
+      }
+    }
+    expect(displayFields(t, { properties: { a: 'x', b: 'y', c: 2, d: 'w' } })).toEqual([
+      { field: 'a', title: 'A', value: 'x' },
+      { field: 'b', title: 'B', value: 'y' },
+      { field: 'c', title: 'C', value: '2' },
+      { field: 'd', title: 'D', value: ' Dock ' }
+    ])
+  })
 })
 
 describe('field types', () => {
