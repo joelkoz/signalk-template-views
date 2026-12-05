@@ -474,6 +474,40 @@
       "package": true
     },
     {
+      "name": "Only the first choice matching the stored value is read, even when its title is empty",
+      "template": {
+        "resourceType": "notes",
+        "name": "T",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "k": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "const": "a",
+                  "title": ""
+                },
+                {
+                  "const": "a",
+                  "title": "Alpha"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "resource": {
+        "name": "R",
+        "properties": {
+          "k": "a"
+        }
+      },
+      "text": "{{k}}",
+      "expected": "a",
+      "package": true
+    },
+    {
       "name": "A format in a section tag makes the view invalid",
       "template": "marina",
       "resource": "smith",

@@ -255,12 +255,14 @@ Specifiers:
 - R4.6 **[package]** A choice's title (the `title` of the `oneOf`/`anyOf`
   entry whose `const` matches the stored value, §3.3 step 4) counts as
   absent when it is not a string, empty or only whitespace (as in R4.5).
-  The value then shows as any value of its field type does: the stored
-  value, a number through the `number` formatter, and so on. Only the first
-  matching entry is read. A title is otherwise used as written. The
-  proposal shows a choice "as its title when the schema gives one,
-  otherwise as stored" and does not say what an empty title means; an
-  empty title would print nothing while the field's section still showed.
+  The value then takes the rest of the §3.3 steps, exactly as a choice with
+  no `title` does: a string shows as stored, a number goes through the
+  `number` formatter (this package's reading of the proposal's "otherwise
+  as stored", which predates this rule). Only the first matching entry is
+  read: a later entry with the same `const` and a usable title is not
+  consulted. A title is otherwise used as written. The proposal does not
+  say what an empty choice title means; used as written, it would print
+  nothing while the field's section still showed.
 
 ## 5. Validation (§1.9)
 
