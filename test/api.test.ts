@@ -262,6 +262,26 @@ describe('displayFields', () => {
       { field: 'seamark:harbour:category', title: 'Harbour category', value: 'marina' }
     ])
   })
+
+  it('titles a field by its key when its title is empty, only whitespace or not a string', () => {
+    const t: ResourceTemplate = {
+      resourceType: 'notes',
+      schema: {
+        properties: {
+          a: { type: 'string', title: '' },
+          b: { type: 'string', title: ' \t\n' },
+          c: { type: 'string', title: 5 as unknown as string },
+          d: { type: 'string', title: ' Dock ' }
+        }
+      }
+    }
+    expect(displayFields(t, { properties: { a: 'x', b: 'y', c: 'z', d: 'w' } })).toEqual([
+      { field: 'a', title: 'a', value: 'x' },
+      { field: 'b', title: 'b', value: 'y' },
+      { field: 'c', title: 'c', value: 'z' },
+      { field: 'd', title: ' Dock ', value: 'w' }
+    ])
+  })
 })
 
 describe('field types', () => {

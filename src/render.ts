@@ -138,9 +138,10 @@ export const usesDescription = (view: TemplateView | string | undefined): boolea
   })
 }
 
+/** A field's label: its schema `title`, or its key when the title is absent, not a string, empty or only whitespace. */
 const titleOf = (field: string, schema: FieldSchema): string => {
   const t = own(schema, 'title')
-  return typeof t === 'string' ? t : field
+  return typeof t === 'string' && t.trim() !== '' ? t : field
 }
 
 /**

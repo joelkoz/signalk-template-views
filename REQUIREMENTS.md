@@ -237,14 +237,20 @@ Specifiers:
 - R4.2 `summaryLine(template, resource, options)`: for each name in
   `template.summary` that is an available field with a value (as for a
   section, R3.6, so a `false` boolean is left out) and a non-empty display
-  value: a boolean field contributes its `title` (else its name), others
+  value: a boolean field contributes its title (R4.5), others
   their display value; each escaped; joined with ` · `. **[package]** format,
   matching Freeboard-SK's existing summary line.
 - R4.3 `renderSummary`: the `summary` view when `renderView` succeeds, else
   `summaryLine`; returns `{ markdown, source: 'view' | 'fields' }`.
 - R4.4 `displayFields`: available fields with a non-empty display value, in
-  schema order, `{ field, title, value }`, unescaped. A `false` boolean is
-  listed with the value `No` **[package]**.
+  schema order, `{ field, title, value }`, unescaped, `title` as in R4.5. A
+  `false` boolean is listed with the value `No` **[package]**.
+- R4.5 **[package]** A field's title is its schema `title`, or its name
+  when `title` is absent, not a string, empty or only whitespace (any
+  character `String.prototype.trim` removes). A title is otherwise used as
+  written, not trimmed. The proposal does not say what an empty `title`
+  means; an empty label would say nothing, so the name is shown, as a host's
+  edit form does.
 
 ## 5. Validation (§1.9)
 

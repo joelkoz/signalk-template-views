@@ -576,6 +576,47 @@
       "package": true
     },
     {
+      "name": "The field list shows a true boolean by its key when its title is empty or only whitespace",
+      "template": {
+        "resourceType": "notes",
+        "id": "custom:berth",
+        "name": "Berth",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "shorePower": {
+              "type": "boolean",
+              "title": ""
+            },
+            "water": {
+              "type": "boolean",
+              "title": "  "
+            },
+            "fuel": {
+              "type": "boolean",
+              "title": "Fuel"
+            }
+          }
+        },
+        "summary": [
+          "shorePower",
+          "water",
+          "fuel"
+        ]
+      },
+      "resource": {
+        "name": "B12",
+        "properties": {
+          "shorePower": true,
+          "water": true,
+          "fuel": true
+        }
+      },
+      "expected": "shorePower · water · Fuel",
+      "source": "fields",
+      "package": true
+    },
+    {
       "name": "No summary list and no view gives an empty line",
       "template": {
         "resourceType": "waypoints",
