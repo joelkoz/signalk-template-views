@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- **Behaviour change:** a field whose schema `title` is empty or only
+  whitespace is labelled by its name, as when it has no `title`. This
+  changes `displayFields`' `title` and the fallback `summaryLine`, which
+  showed a true yes/no field with such a title as nothing.
+
 ## 0.2.0
 
 - **Behaviour change:** `usesDescription` is true only when the view
