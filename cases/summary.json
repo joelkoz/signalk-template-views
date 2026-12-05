@@ -590,7 +590,7 @@
             },
             "water": {
               "type": "boolean",
-              "title": "  "
+              "title": " \t "
             },
             "fuel": {
               "type": "boolean",

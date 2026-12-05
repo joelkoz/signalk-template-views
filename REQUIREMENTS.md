@@ -247,10 +247,10 @@ Specifiers:
   `false` boolean is listed with the value `No` **[package]**.
 - R4.5 **[package]** A field's title is its schema `title`, or its name
   when `title` is absent, not a string, empty or only whitespace (any
-  character `String.prototype.trim` removes). A title is otherwise used as
+  character JavaScript's `String.prototype.trim` removes; another language's
+  trim may differ on non-ASCII whitespace). A title is otherwise used as
   written, not trimmed. The proposal does not say what an empty `title`
-  means; an empty label would say nothing, so the name is shown, as a host's
-  edit form does.
+  means; an empty label would say nothing, so the name is shown.
 
 ## 5. Validation (§1.9)
 

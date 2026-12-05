@@ -5,7 +5,8 @@
 - **Behaviour change:** a field whose schema `title` is empty or only
   whitespace is labelled by its name, as when it has no `title`. This
   changes `displayFields`' `title` and the fallback `summaryLine`, which
-  showed a true yes/no field with such a title as nothing.
+  left an empty entry between ` · ` separators for a true yes/no field with
+  such a title.
 
 ## 0.2.0
 
